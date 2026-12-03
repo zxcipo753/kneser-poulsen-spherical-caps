@@ -4,7 +4,9 @@ Peiwei Wu and Qian Peng.
 
 **Cite this paper**
 
-Wu, P., & Peng, Q. (2026). *The Kneser–Poulsen inequalities for d+4 spherical caps* (Version 1.0.0) [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24765497](https://doi.org/10.5281/zenodo.24765497)
+Wu, P., & Peng, Q. (2026). *The Kneser–Poulsen inequalities for d+4 spherical caps* (Version 2.0.0) [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24789091](https://doi.org/10.5281/zenodo.24789091)
+
+[First archived version](https://doi.org/10.5281/zenodo.24765497)
 
 [Manuscript](paper.pdf) · [TeX source](paper.tex) · [Lean endpoint theorem](formal/SphericalKP.lean)
 

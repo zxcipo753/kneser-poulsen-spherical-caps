@@ -30,13 +30,13 @@
 
 \title{\textbf{The Kneser--Poulsen inequalities for $d+4$ spherical caps}}
 \author{Peiwei Wu \qquad Qian Peng\thanks{Corresponding author. E-mail: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
-\date{3 December 2026}
+\date{4 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Let $d \ge 1$ and $1 \le N \le d+4$. If $N$ labeled centers on the unit sphere $\sph^d$ move so that every pairwise geodesic distance weakly increases, then for any individually fixed nonnegative radii, including radii exceeding $\pi/2$, the surface measure of the union of the closed geodesic balls weakly increases and the surface measure of their common intersection weakly decreases. We embed the configurations in $\R^{d+5} = \R^{d+1} \oplus \R^4$, join their regularized Gram matrices by a smooth Cholesky motion, and express the first variation of an ambient quadratic-shell integral as a sum over pairs of centers. On each codimension-two ridge the remaining $N-2 \le d+2$ affine half-space cuts define a clipped Euclidean ball whose volume is convex in the squared radius, fixing the sign of every pairwise contribution. Integrating out the four extra normal coordinates reduces the second radial derivative back to the original spherical surface measure without imposing any hemisphere restriction on the radii. The complete intrinsic endpoint theorem has been formally verified in Lean~4.
+Let $d \ge 1$ and $1 \le N \le d+4$. If two configurations of $N$ labeled centers on the unit sphere $\sph^d$ are related by a pairwise expansion of geodesic distances, then for any individually fixed nonnegative radii, including radii exceeding $\pi/2$, the surface measure of the union of the closed geodesic balls weakly increases and the surface measure of their common intersection weakly decreases. We embed the configurations in $\R^{d+5} = \R^{d+1} \oplus \R^4$, join their regularized Gram matrices by a smooth Cholesky motion, and express the first variation of an ambient quadratic-shell integral as a sum over pairs of centers. On each codimension-two ridge the remaining $N-2 \le d+2$ affine half-space cuts define a clipped Euclidean ball whose volume is convex in the squared radius, fixing the sign of every pairwise contribution. Integrating out the four extra normal coordinates reduces the second radial derivative back to the original spherical surface measure without imposing any hemisphere restriction on the radii. The complete intrinsic endpoint theorem has been formally verified in Lean~4.
 
 \medskip
 \noindent\textbf{Keywords:} Kneser--Poulsen conjecture, spherical cap, volume comparison, Gram matrix.
@@ -46,15 +46,17 @@ Let $d \ge 1$ and $1 \le N \le d+4$. If $N$ labeled centers on the unit sphere $
 
 \section{Introduction}
 
-Poulsen \cite{poulsen1954} and Kneser \cite{kneser1955} posed the union problem for congruent Euclidean balls. In its general volume-comparison form, the Kneser--Poulsen conjecture asserts that if a finite family of balls in Euclidean space $\R^d$ is rearranged so that no pairwise distance between centers decreases, then the volume of their union cannot decrease and the volume of their intersection cannot increase. Bezdek and Connelly \cite{bc2002} settled the planar Euclidean case in full generality for arbitrary radii by lifting the motion to $\R^4$ and applying Csik\'os's Schl\"afli-type volume derivative formula, while the general higher-dimensional Euclidean conjecture remains open beyond small configurations.
+Poulsen \cite{poulsen1954} and Kneser \cite{kneser1955} posed the union problem for congruent Euclidean balls. In its general volume-comparison form, the Kneser--Poulsen conjecture asserts that if a finite family of balls in Euclidean space $\R^d$ is rearranged so that no pairwise distance between centers decreases, then the volume of their union cannot decrease and the volume of their intersection cannot increase. Bezdek and Connelly \cite{bc2002} settled the planar Euclidean case in full generality for arbitrary radii by lifting the motion to $\R^4$ and applying Csik\'os's Euclidean volume variation formula \cite{cs98}, while the general higher-dimensional Euclidean conjecture remains open beyond small configurations.
 
 The same comparison problem arises naturally on the unit $d$-sphere $\sph^d \subset \R^{d+1}$, equipped with geodesic distance $d_S(p,q) = \arccos\ip{p}{q}$ and canonical surface measure $\sigma_d$. For $p \in \sph^d$ and $r \ge 0$, write
 \[
   B(p,r) = \{x \in \sph^d : d_S(p,x) \le r\}
 \]
-for the closed spherical cap (geodesic ball) of center $p$ and radius $r$. Several partial spherical theorems are known. Bezdek and Connelly \cite{bc2004} established both inequalities for an arbitrary finite number of hemispheres ($r_i = \pi/2$). Csik\'os \cite{cs2006} proved a curved Schl\"afli-type formula and deduced the spherical conjecture whenever a continuous expansive motion exists in $\sph^{d+2}$; since the linear pencil of Gram matrices of $d+3$ unit vectors has rank at most $d+3$, this covers up to $d+3$ caps of arbitrary radii. On $\sph^2$, Gorbovickis \cite{gorb2018} proved that contracting the centers cannot increase the union area when the union before contraction has simply connected interior.
+for the closed spherical cap (geodesic ball) of center $p$ and radius $r$. Bezdek and Connelly \cite{bc2004} proved both spherical inequalities for any finite collection of hemispheres. Csik\'os developed the variation formula for ball configurations in space forms \cite{cs01}. His lifted-motion theorem \cite[Thm.~6]{cs2006} applies to arbitrary radii when a piecewise analytic monotone motion joins the configurations in $\sph^{d+2}$. For $N\le d+3$ the linear Gram pencil admits such a realization in $\R^{d+3}$, giving the comparison in this range. To see the regularity of the lift, normalize the endpoint Gram matrices by congruence on the range of their sum so that they become $C$ and $I-C$. In an eigenbasis of $C$, a square-root factor of the pencil at $t=\sin^2 s$ has entries $\sqrt{\lambda\cos^2 s+(1-\lambda)\sin^2 s}$, analytic on $[0,\pi/2]$ (using $\sin s$ or $\cos s$ at the extreme eigenvalues). Undoing the congruence realizes the pencil; its endpoints can be aligned with the given configurations by rigid rotations.
 
-In Euclidean space, Wu and Peng \cite{wp2026} recently pushed the small-cardinality threshold to $N \le d+4$ balls of arbitrary individually fixed radii by pairing a four-dimensional ambient lift with a squared-radius convexity property of Euclidean balls clipped by affine half-spaces. Very recently, Arman, Bondarenko, Prymak, and Radchenko \cite{abpr2026} extended the Euclidean result to $N \le d+5$ balls and treated uniform contractions by integrating wall contributions along the lifted motion. The purpose of the present note is to establish the $d+4$ comparison theorem on $\sph^d$ in full generality: for every dimension $d \ge 1$, both unions and intersections, and arbitrary individually fixed radii, including caps larger than a hemisphere.
+On $\sph^2$, Gorbovickis \cite[Thm.~1.2 and Cors.~1.3--1.4]{gorb2018} treated unions with simply connected interior before contraction and intersections connected before contraction. He also proved the union comparison for all $r_i\ge\pi/2$ and the intersection comparison for all $r_i\le\pi/2$. Csik\'os and Horv\'ath \cite[Thm.~3.1]{ch2018} adapted his method to all intersections in the hyperbolic plane. Our companion paper \cite{wpplane} treats both curved planes with no cardinality restriction. Here the new high-dimensional case is $N=d+4$, $d\ge3$, with individually fixed radii on either side of $\pi/2$.
+
+The Euclidean antecedents distinguish cardinality bounds from bounds on local intersections. Gromov \cite{grom} treated intersections of at most $d+1$ balls, and Bezdek and Connelly \cite[Cor.~4]{bc2002} treated both comparisons up to $d+3$. Subsequent Euclidean bounds are $d+4$ \cite{wp2026} and $d+5$ \cite{abpr2026}. Gorbovickis recovered lower-dimensional volumes by differentiating in a squared-radius parameter \cite[proof of Thm.~1.8 following Lemma~4.3]{gor13} and used dimension reduction for walls in his local intersection theorem \cite[Cor.~4.2]{gor14}. Here the corresponding descent acts on an ambient radial test function. The sign of the resulting second-order expression comes from the convexity of a clipped Euclidean ball. For surveys of Euclidean ball intersections and the Kneser--Poulsen problem see \cite{bez08,bl19,bln26}.
 
 \begin{theorem}\label{thm:main}
 Let $d \ge 1$ and $1 \le N \le d+4$. Let $p_1,\dots,p_N \in \sph^d$ and $q_1,\dots,q_N \in \sph^d$ satisfy
@@ -68,11 +70,11 @@ Then for every choice of radii $r_1,\dots,r_N \ge 0$,
 \end{align*}
 \end{theorem}
 
-The mechanism behind Theorem~\ref{thm:main} is governed by a tight dimensional match between the Gram lift and the clipped-ball convexity lemma of \cite{wp2026}. Two extra ambient coordinates suffice for $N \le d+3$ because the Gram pencil fits in $\R^{d+3} = \R^{d+1} \oplus \R^2$, and radial integration over $\R^2$ removes a single derivative from a test function of $|x|^2$, leaving only the nonnegativity of codimension-two wall volumes. At $N = d+4$ the Gram pencil can have rank $d+4$, so two extra coordinates no longer suffice. Lifting instead by four extra coordinates to $\R^{d+5} = \R^{d+1} \oplus \R^4$ accommodates all regularized $N \times N$ Gram matrices and lets radial integration over $\R^4$ remove two derivatives from a smooth radial test $\eta(|x|^2)$, via the elementary identity
+The mechanism behind Theorem~\ref{thm:main} is governed by a tight dimensional match between the Gram lift and the clipped-ball convexity lemma \cite[Lemma~4 in version~2, Lemma~3 in version~1]{wp2026}. Two extra ambient coordinates suffice for $N \le d+3$ because the Gram pencil fits in $\R^{d+3} = \R^{d+1} \oplus \R^2$, and radial integration over $\R^2$ removes a single derivative from a test function of $|x|^2$, leaving only the nonnegativity of codimension-two wall volumes. At $N = d+4$ the Gram pencil can have rank $d+4$, so two extra coordinates no longer suffice. Lifting instead by four extra coordinates to $\R^{d+5} = \R^{d+1} \oplus \R^4$ accommodates all regularized $N \times N$ Gram matrices and lets radial integration over $\R^4$ remove two derivatives from a smooth radial test $\eta(|x|^2)$, via the elementary identity
 \[
   \int_{\R^4} \eta''(|z|^2 + |y|^2)\,dy = \pi^2 \eta(|z|^2).
 \]
-Working with $\eta''(|x|^2)$ changes the sign condition along the motion: each pairwise term in the first variation tests $\eta''$ against the volume function $W(s)$ of a Euclidean ball of squared radius $s - |x_*|^2$ clipped by the remaining $N-2$ affine half-spaces inside the codimension-two ridge $E \cong \R^{d+3}$. Because $m = d+3 \ge 4$ and $N-2 \le d+2 = m-1$, Lemma~3 of \cite{wp2026} guarantees that $W$ is convex on $\R$, which forces every pairwise contribution to have the favorable sign. Figure~\ref{fig:geometry} summarizes the linear half-space representation of large caps and the four-normal ambient descent.
+Working with $\eta''(|x|^2)$ changes the sign condition along the motion: each pairwise term in the first variation tests $\eta''$ against the volume function $W(s)$ of a Euclidean ball of squared radius $s - |x_*|^2$ clipped by the remaining $N-2$ affine half-spaces inside the codimension-two ridge $E \cong \R^{d+3}$. Because $m = d+3 \ge 4$ and $N-2 \le d+2 = m-1$, the clipped-ball lemma \cite[Lemma~4]{wp2026} guarantees that $W$ is convex on $\R$, which forces every pairwise contribution to have the favorable sign. Figure~\ref{fig:geometry} summarizes the linear half-space representation of large caps and the four-normal ambient descent.
 
 \begin{figure}[t]
 \centering
@@ -246,7 +248,7 @@ where
 \]
 for $s \ge c$ and $W(s) = 0$ for $s < c$.
 
-Let $q_k$ denote the orthogonal projection of $p_k$ onto $V$. Each inequality $\ip{q_k}{y} \ge u_k - \ip{p_k}{x_*}$ with $q_k \ne 0$ defines a closed affine half-space in $V \cong \R^m$; any index with $q_k = 0$ either imposes no restriction or forces $K = \emptyset$, in which case $W \equiv 0$ is trivially convex. Otherwise $K$ is the intersection of at most $N - 2 \le d + 2 = m - 1$ affine half-spaces in $\R^m$. Since $m = d + 3 \ge 4 \ge 3$, Lemma~3 of \cite{wp2026} implies that $W$ is convex on $\R$.
+Let $q_k$ denote the orthogonal projection of $p_k$ onto $V$. Each inequality $\ip{q_k}{y} \ge u_k - \ip{p_k}{x_*}$ with $q_k \ne 0$ defines a closed affine half-space in $V \cong \R^m$; any index with $q_k = 0$ either imposes no restriction or forces $K = \emptyset$, in which case $W \equiv 0$ is trivially convex. Otherwise $K$ is the intersection of at most $N - 2 \le d + 2 = m - 1$ affine half-spaces in $\R^m$. Since $m = d + 3 \ge 4$, the clipped-ball lemma \cite[Lemma~4]{wp2026} implies that $W$ is convex on $\R$.
 
 Because $W$ is convex on $\R$ and $\eta \ge 0$, every step size $h > 0$ satisfies
 \[
@@ -377,15 +379,20 @@ The complete proof of Theorem~\ref{thm:main}, directly stated for the intrinsic 
 
 The formalization mirrors the structure of Sections~2 and~3 closely, using the endpoint-flat smooth reparametrization $\tau(t) = (1 - \cos(\pi t))/2$ in the normalized Cholesky path $G_\varepsilon(\tau(t))$ and an explicit smooth bump $\eta(s) = \exp(-1/(w^2 - (s-1)^2))$ on $(1-w, 1+w)$. The terminal declaration \texttt{CurvedKP.Endpoint.spherical\_kneser\_poulsen} in \texttt{SphericalKP.lean} is audited across 47 public local theorems and 48 local and dependency modules; a fresh replay verifies that every public local theorem depends exclusively on Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, no custom axioms, and no numerical approximations in the proof chain.
 
+The TeX source and Lean proofs are archived at \href{https://doi.org/10.5281/zenodo.24789091}{doi:10.5281/zenodo.24789091}.
+
 \paragraph{Author contributions and use of AI.}
 Peiwei Wu and Qian Peng formulated the spherical comparison problem and specified the range of dimensions and radii, including caps larger than a hemisphere. They directed revisions and checked and understood parts of the mathematical argument and its formalization. Codex assisted with the literature search, derivation of the shell comparison, Lean implementation and proof replay, and drafting of the manuscript. Google Gemini assisted with revision and exposition.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{abpr2026}
 A.~Arman, A.~Bondarenko, A.~Prymak, and D.~Radchenko,
 \emph{The Kneser--Poulsen conjecture for $d+5$ balls and uniform contractions},
 preprint, \href{https://arxiv.org/abs/2611.41086v1}{arXiv:2611.41086v1} (2026).
+
+\bibitem{bez08}
+K.~Bezdek, \emph{From the Kneser--Poulsen conjecture to ball-polyhedra}, European J.\ Combin.\ \textbf{29} (2008), 1820--1830. \href{https://doi.org/10.1016/j.ejc.2008.01.011}{doi:10.1016/j.ejc.2008.01.011}.
 
 \bibitem{bc2002}
 K.~Bezdek and R.~Connelly,
@@ -399,11 +406,35 @@ K.~Bezdek and R.~Connelly,
 Discrete Comput.\ Geom.\ \textbf{32} (2004), 101--106.
 \href{https://doi.org/10.1007/s00454-004-0831-1}{doi:10.1007/s00454-004-0831-1}.
 
+\bibitem{bl19}
+K.~Bezdek and Z.~L\'angi, \emph{Volumetric Discrete Geometry}, Chapman and Hall/CRC, 2019. \href{https://doi.org/10.1201/9780429274572}{doi:10.1201/9780429274572}.
+
+\bibitem{bln26}
+K.~Bezdek, Z.~L\'angi and M.~Nasz\'odi, \emph{Selected topics from the theory of intersections of balls}, Discrete Appl.\ Math.\ \textbf{382} (2026), 60--82. \href{https://doi.org/10.1016/j.dam.2025.11.040}{doi:10.1016/j.dam.2025.11.040}.
+
+\bibitem{cs98}
+B.~Csik\'os, \emph{On the volume of the union of balls}, Discrete Comput.\ Geom.\ \textbf{20} (1998), 449--461. \href{https://doi.org/10.1007/PL00009395}{doi:10.1007/PL00009395}.
+
+\bibitem{cs01}
+B.~Csik\'os, \emph{On the volume of flowers in space forms}, Geom.\ Dedicata \textbf{86} (2001), 59--79. \href{https://doi.org/10.1023/A:1011983123985}{doi:10.1023/A:1011983123985}.
+
 \bibitem{cs2006}
 B.~Csik\'os,
 \emph{A Schl\"afli-type formula for polytopes with curved faces and its application to the Kneser--Poulsen conjecture},
 Monatsh.\ Math.\ \textbf{147} (2006), no.~4, 273--292.
 \href{https://doi.org/10.1007/s00605-005-0363-7}{doi:10.1007/s00605-005-0363-7}.
+
+\bibitem{ch2018}
+B.~Csik\'os and M.~Horv\'ath,
+\emph{Two Kneser--Poulsen-type inequalities in planes of constant curvature},
+Acta Math.\ Hungar.\ \textbf{155} (2018), no.~1, 158--174.
+\href{https://doi.org/10.1007/s10474-018-0820-0}{doi:10.1007/s10474-018-0820-0}.
+
+\bibitem{gor13}
+I.~Gorbovickis, \emph{Strict Kneser--Poulsen conjecture for large radii}, Geom.\ Dedicata \textbf{162} (2013), 95--107. \href{https://doi.org/10.1007/s10711-012-9718-0}{doi:10.1007/s10711-012-9718-0}.
+
+\bibitem{gor14}
+I.~Gorbovickis, \emph{Kneser--Poulsen conjecture for a small number of intersections}, Contrib.\ Discrete Math.\ \textbf{9} (2014), no.~1, 1--10. \href{https://doi.org/10.55016/ojs/cdm.v9i1.62082}{doi:10.55016/ojs/cdm.v9i1.62082}.
 
 \bibitem{gorb2018}
 I.~Gorbovickis,
@@ -411,10 +442,14 @@ I.~Gorbovickis,
 Discrete Comput.\ Geom.\ \textbf{59} (2018), no.~4, 784--801.
 \href{https://doi.org/10.1007/s00454-018-9974-3}{doi:10.1007/s00454-018-9974-3}.
 
+\bibitem{grom}
+M.~Gromov, \emph{Monotonicity of the volume of intersection of balls}, in \emph{Geometrical Aspects of Functional Analysis} (Israel Seminar, 1985--86), Lecture Notes in Math., vol.~1267, Springer, 1987, 1--4.
+
 \bibitem{kneser1955}
 M.~Kneser,
-\emph{Einige Bemerkungen \"uber das Minkowskische Fl\"achenmass},
+\emph{Einige Bemerkungen \"uber das Minkowskische Fl\"achenma\ss{}},
 Arch.\ Math.\ \textbf{6} (1955), 382--390.
+\href{https://doi.org/10.1007/BF01900510}{doi:10.1007/BF01900510}.
 
 \bibitem{poulsen1954}
 E.~T.~Poulsen,
@@ -422,10 +457,10 @@ E.~T.~Poulsen,
 Math.\ Scand.\ \textbf{2} (1954), 346.
 
 \bibitem{wp2026}
-P.~Wu and Q.~Peng,
-\emph{The Kneser--Poulsen volume inequalities for $d+4$ balls},
-preprint (2026),
-\href{https://doi.org/10.5281/zenodo.24623358}{doi:10.5281/zenodo.24623358}.
+P.~Wu and Q.~Peng, \emph{The Kneser--Poulsen volume inequalities for $d+4$ balls}, \href{https://arxiv.org/abs/2612.00056}{arXiv:2612.00056} (2026). Revised manuscript, version~2, \href{https://doi.org/10.5281/zenodo.24788523}{doi:10.5281/zenodo.24788523}.
+
+\bibitem{wpplane}
+P.~Wu and Q.~Peng, \emph{The Kneser--Poulsen inequalities on the sphere and the hyperbolic plane}, preprint (2026). \href{https://doi.org/10.5281/zenodo.24789090}{doi:10.5281/zenodo.24789090}.
 
 \end{thebibliography}
 
