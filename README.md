@@ -2,6 +2,10 @@
 
 Peiwei Wu and Qian Peng.
 
+**Cite this paper**
+
+Wu, P., & Peng, Q. (2026). *The Kneser–Poulsen inequalities for d+4 spherical caps* (Version 1.0.0) [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24765497](https://doi.org/10.5281/zenodo.24765497)
+
 [Manuscript](paper.pdf) · [TeX source](paper.tex) · [Lean endpoint theorem](formal/SphericalKP.lean)
 
 **Claim.** Every pairwise expansion of 1≤N≤d+4 labeled centers on the unit d-sphere, d≥1, weakly increases the surface measure of the closed union and weakly decreases the surface measure of the closed common intersection. The individually fixed nonnegative radii may differ.

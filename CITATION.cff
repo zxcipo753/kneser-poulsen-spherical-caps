@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: Please cite the archived preprint when using these results.
+type: software
+title: The Kneser–Poulsen inequalities for d+4 spherical caps
+authors:
+- family-names: Wu
+  given-names: Peiwei
+  orcid: https://orcid.org/0009-0008-3096-1669
+- family-names: Peng
+  given-names: Qian
+  orcid: https://orcid.org/0009-0009-2486-2485
+repository-code: https://github.com/zxcipo753/kneser-poulsen-spherical-caps
+preferred-citation:
+  type: article
+  title: The Kneser–Poulsen inequalities for d+4 spherical caps
+  authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: https://orcid.org/0009-0008-3096-1669
+  - family-names: Peng
+    given-names: Qian
+    orcid: https://orcid.org/0009-0009-2486-2485
+  year: 2026
+  version: 1.0.0
+  medium: Preprint
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.24765497
+  url: https://doi.org/10.5281/zenodo.24765497
