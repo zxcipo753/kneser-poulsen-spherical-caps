@@ -1,0 +1,432 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\pagestyle{plain}
+
+\hypersetup{
+  pdftitle={The Kneser-Poulsen inequalities for d+4 spherical caps},
+  pdfauthor={Peiwei Wu and Qian Peng}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sph}{\mathbb{S}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\1}{\mathbf{1}}
+
+\title{\textbf{The Kneser--Poulsen inequalities for $d+4$ spherical caps}}
+\author{Peiwei Wu \qquad Qian Peng\thanks{Corresponding author. E-mail: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $d \ge 1$ and $1 \le N \le d+4$. If $N$ labeled centers on the unit sphere $\sph^d$ move so that every pairwise geodesic distance weakly increases, then for any individually fixed nonnegative radii, including radii exceeding $\pi/2$, the surface measure of the union of the closed geodesic balls weakly increases and the surface measure of their common intersection weakly decreases. We embed the configurations in $\R^{d+5} = \R^{d+1} \oplus \R^4$, join their regularized Gram matrices by a smooth Cholesky motion, and express the first variation of an ambient quadratic-shell integral as a sum over pairs of centers. On each codimension-two ridge the remaining $N-2 \le d+2$ affine half-space cuts define a clipped Euclidean ball whose volume is convex in the squared radius, fixing the sign of every pairwise contribution. Integrating out the four extra normal coordinates reduces the second radial derivative back to the original spherical surface measure without imposing any hemisphere restriction on the radii. The complete intrinsic endpoint theorem has been formally verified in Lean~4.
+
+\medskip
+\noindent\textbf{Keywords:} Kneser--Poulsen conjecture, spherical cap, volume comparison, Gram matrix.
+
+\noindent\textbf{MSC 2020:} 52A55, 52A40, 51M10.
+\end{abstract}
+
+\section{Introduction}
+
+Poulsen \cite{poulsen1954} and Kneser \cite{kneser1955} posed the union problem for congruent Euclidean balls. In its general volume-comparison form, the Kneser--Poulsen conjecture asserts that if a finite family of balls in Euclidean space $\R^d$ is rearranged so that no pairwise distance between centers decreases, then the volume of their union cannot decrease and the volume of their intersection cannot increase. Bezdek and Connelly \cite{bc2002} settled the planar Euclidean case in full generality for arbitrary radii by lifting the motion to $\R^4$ and applying Csik\'os's Schl\"afli-type volume derivative formula, while the general higher-dimensional Euclidean conjecture remains open beyond small configurations.
+
+The same comparison problem arises naturally on the unit $d$-sphere $\sph^d \subset \R^{d+1}$, equipped with geodesic distance $d_S(p,q) = \arccos\ip{p}{q}$ and canonical surface measure $\sigma_d$. For $p \in \sph^d$ and $r \ge 0$, write
+\[
+  B(p,r) = \{x \in \sph^d : d_S(p,x) \le r\}
+\]
+for the closed spherical cap (geodesic ball) of center $p$ and radius $r$. Several partial spherical theorems are known. Bezdek and Connelly \cite{bc2004} established both inequalities for an arbitrary finite number of hemispheres ($r_i = \pi/2$). Csik\'os \cite{cs2006} proved a curved Schl\"afli-type formula and deduced the spherical conjecture whenever a continuous expansive motion exists in $\sph^{d+2}$; since the linear pencil of Gram matrices of $d+3$ unit vectors has rank at most $d+3$, this covers up to $d+3$ caps of arbitrary radii. On $\sph^2$, Gorbovickis \cite{gorb2018} proved that contracting the centers cannot increase the union area when the union before contraction has simply connected interior.
+
+In Euclidean space, Wu and Peng \cite{wp2026} recently pushed the small-cardinality threshold to $N \le d+4$ balls of arbitrary individually fixed radii by pairing a four-dimensional ambient lift with a squared-radius convexity property of Euclidean balls clipped by affine half-spaces. Very recently, Arman, Bondarenko, Prymak, and Radchenko \cite{abpr2026} extended the Euclidean result to $N \le d+5$ balls and treated uniform contractions by integrating wall contributions along the lifted motion. The purpose of the present note is to establish the $d+4$ comparison theorem on $\sph^d$ in full generality: for every dimension $d \ge 1$, both unions and intersections, and arbitrary individually fixed radii, including caps larger than a hemisphere.
+
+\begin{theorem}\label{thm:main}
+Let $d \ge 1$ and $1 \le N \le d+4$. Let $p_1,\dots,p_N \in \sph^d$ and $q_1,\dots,q_N \in \sph^d$ satisfy
+\[
+  d_S(p_i, p_j) \le d_S(q_i, q_j) \qquad \text{for all } 1 \le i,j \le N.
+\]
+Then for every choice of radii $r_1,\dots,r_N \ge 0$,
+\begin{align*}
+  \sigma_d\!\left(\bigcup_{i=1}^N B(p_i,r_i)\right) &\le \sigma_d\!\left(\bigcup_{i=1}^N B(q_i,r_i)\right), \\
+  \sigma_d\!\left(\bigcap_{i=1}^N B(q_i,r_i)\right) &\le \sigma_d\!\left(\bigcap_{i=1}^N B(p_i,r_i)\right).
+\end{align*}
+\end{theorem}
+
+The mechanism behind Theorem~\ref{thm:main} is governed by a tight dimensional match between the Gram lift and the clipped-ball convexity lemma of \cite{wp2026}. Two extra ambient coordinates suffice for $N \le d+3$ because the Gram pencil fits in $\R^{d+3} = \R^{d+1} \oplus \R^2$, and radial integration over $\R^2$ removes a single derivative from a test function of $|x|^2$, leaving only the nonnegativity of codimension-two wall volumes. At $N = d+4$ the Gram pencil can have rank $d+4$, so two extra coordinates no longer suffice. Lifting instead by four extra coordinates to $\R^{d+5} = \R^{d+1} \oplus \R^4$ accommodates all regularized $N \times N$ Gram matrices and lets radial integration over $\R^4$ remove two derivatives from a smooth radial test $\eta(|x|^2)$, via the elementary identity
+\[
+  \int_{\R^4} \eta''(|z|^2 + |y|^2)\,dy = \pi^2 \eta(|z|^2).
+\]
+Working with $\eta''(|x|^2)$ changes the sign condition along the motion: each pairwise term in the first variation tests $\eta''$ against the volume function $W(s)$ of a Euclidean ball of squared radius $s - |x_*|^2$ clipped by the remaining $N-2$ affine half-spaces inside the codimension-two ridge $E \cong \R^{d+3}$. Because $m = d+3 \ge 4$ and $N-2 \le d+2 = m-1$, Lemma~3 of \cite{wp2026} guarantees that $W$ is convex on $\R$, which forces every pairwise contribution to have the favorable sign. Figure~\ref{fig:geometry} summarizes the linear half-space representation of large caps and the four-normal ambient descent.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.96, >=stealth]
+  % Panel (a): Large spherical cap r > pi/2
+  \begin{scope}[shift={(0,0)}]
+    \node[anchor=west, font=\small\bfseries] at (-2.45, 2.85) {(a) Half-space for $\pi/2 < r \le \pi$};
+
+    % Shaded upper half-space <p, x> >= cos r
+    \fill[blue!8] (-2.30, -0.78) rectangle (2.35, 2.30);
+
+    % Full circle (dashed lower complement), R = 1.56
+    \draw[gray!70, dashed, line width=0.8pt] (0,0) circle (1.56);
+
+    % Thick arc for large cap B(p, r), r = 120 deg (from -30 to 210 deg)
+    \draw[blue!75!black, line width=2.2pt] (-30:1.56) arc (-30:210:1.56);
+
+    % Hyperplane <p, x> = cos r
+    \draw[orange!85!black, line width=1.1pt] (-2.30, -0.78) -- (2.35, -0.78);
+
+    % Origin and radii
+    \fill[black] (0,0) circle (1.4pt);
+    \node[anchor=east, font=\scriptsize] at (-0.08, -0.10) {$O$};
+    \draw[blue!75!black, ->, line width=1.0pt] (0,0) -- (0, 1.56);
+    \fill[blue!75!black] (0, 1.56) circle (2.0pt);
+    \node[anchor=south, font=\small, text=blue!75!black] at (0, 1.62) {$p$};
+
+    % Radius to boundary point at -30 deg
+    \draw[gray!60!black, dashed, line width=0.8pt] (0,0) -- (-30:1.56);
+    \fill[orange!85!black] (-30:1.56) circle (1.8pt);
+
+    % Angle arc from 90 deg down to -30 deg
+    \draw[teal!80!black, line width=0.9pt] (90:0.46) arc (90:-30:0.46);
+    \node[anchor=west, font=\scriptsize, text=teal!80!black] at (22:0.52) {$r > \tfrac{\pi}{2}$};
+
+    % Clean non-overlapping labels
+    \node[anchor=west, font=\scriptsize, text=blue!75!black] at (1.02, 1.46) {$B(p,r)$};
+    \node[anchor=west, font=\scriptsize, text=blue!65!black] at (-2.22, 2.04) {$\ip{p}{x} \ge \cos r$};
+    \node[anchor=north west, font=\scriptsize, text=orange!80!black] at (1.08, -0.88) {$\ip{p}{x} = \cos r$};
+    \node[anchor=north, font=\scriptsize, text=gray!70!black] at (0, -1.72) {$\sph^d \subset \R^{d+1}$};
+  \end{scope}
+
+  % Panel (b): Four-normal lift and codimension-2 ridge
+  \begin{scope}[shift={(7.55, 0)}]
+    \node[anchor=west, font=\small\bfseries] at (-3.25, 2.85) {(b) Four-normal lift and ridge descent};
+
+    % Upper ambient box R^{d+5}
+    \draw[gray!65, rounded corners=4pt, fill=gray!5, line width=0.8pt] (-3.25, 0.10) rectangle (3.85, 2.50);
+    \node[anchor=north west, font=\small] at (-3.08, 2.40) {$\R^{d+5} = \R^{d+1} \oplus \R^4$};
+
+    % Regularized path indicator on left inside ambient box (generous vertical clearance)
+    \draw[blue!75!black, line width=1.1pt, ->] (-2.68, 0.72) .. controls (-2.12, 1.30) and (-1.34, 1.30) .. (-0.78, 0.72);
+    \fill[blue!75!black] (-2.68, 0.72) circle (1.8pt);
+    \fill[blue!75!black] (-0.78, 0.72) circle (1.8pt);
+    \node[anchor=north, font=\scriptsize, text=blue!75!black] at (-2.68, 0.64) {$p^{(\varepsilon)}(0)$};
+    \node[anchor=north, font=\scriptsize, text=blue!75!black] at (-0.78, 0.64) {$p^{(\varepsilon)}(1)$};
+    \node[anchor=south, font=\scriptsize, text=blue!75!black] at (-1.73, 1.24) {$g_{ij}' \le 0$};
+
+    % Codimension-2 ridge E = x_* + V on right inside ambient box
+    \begin{scope}[shift={(1.82, 1.26)}]
+      % The same endpoints define each cut and its visible boundary.
+      \coordinate (cutAtop) at (-0.53, 0.60);
+      \coordinate (cutAbottom) at (-0.23, -0.58);
+      \coordinate (cutBleft) at (-0.92, -0.30);
+      \coordinate (cutBright) at (0.94, -0.10);
+      \begin{scope}
+        \clip (-1.10, -0.58) -- (1.10, -0.58) -- (1.10, 0.62) -- (-1.10, 0.62) -- cycle;
+        \clip (cutAtop) -- (1.10, 0.60) -- (1.10, -0.58) -- (cutAbottom) -- cycle;
+        \clip (cutBleft) -- (cutBright) -- (0.94, 0.62) -- (-0.92, 0.62) -- cycle;
+        \fill[teal!22] (0.04, 0.02) circle (0.54);
+      \end{scope}
+      \draw[teal!75!black, line width=0.9pt] (0.04, 0.02) circle (0.54);
+      % Two affine half-space boundary lines
+      \draw[orange!85!black, line width=0.9pt] (cutAtop) -- (cutAbottom);
+      \draw[orange!85!black, line width=0.9pt] (cutBleft) -- (cutBright);
+      \fill[black] (0.04, 0.02) circle (1.3pt);
+      \node[anchor=south west, font=\scriptsize] at (0.06, 0.02) {$x_*$};
+      \node[anchor=south, font=\scriptsize, text=teal!75!black] at (0.04, 0.62) {$E \cong \R^{d+3}$, $W(s)$ convex};
+      \node[anchor=north, font=\scriptsize, text=orange!80!black] at (0.08, -0.56) {$\le d+2$ affine cuts};
+    \end{scope}
+
+    % Bottom base box R^{d+1}
+    \draw[gray!65, rounded corners=4pt, fill=blue!5, line width=0.8pt] (-3.25, -1.96) rectangle (3.85, -0.82);
+    \node[anchor=west, font=\small] at (-3.08, -1.18) {$\R^{d+1} \supset \sph^d$};
+    \node[anchor=west, font=\scriptsize, text=gray!75!black] at (-3.08, -1.62) {Endpoints $p_i, q_i \in \sph^d$, surface measure $\sigma_d$};
+
+    % Upward lift arrow (left)
+    \draw[blue!75!black, line width=1.1pt, ->] (-2.10, -0.76) -- (-2.10, 0.04);
+    \node[anchor=east, font=\scriptsize, text=blue!75!black] at (-2.20, -0.36) {$+4$ coords};
+
+    % Downward descent arrow (right)
+    \draw[teal!75!black, line width=1.1pt, ->] (-0.25, 0.04) -- (-0.25, -0.76);
+    \node[anchor=west, font=\scriptsize, text=teal!75!black] at (-0.12, -0.36) {$\int_{\R^4} \eta''(|z|^2+|y|^2)\,dy = \pi^2\eta(|z|^2)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric mechanism of Theorem~\ref{thm:main}. (a) For $\pi/2 < r \le \pi$, a spherical cap $B(p,r) \subset \sph^d$ is cut out by the single ambient affine half-space $\ip{p}{x} \ge \cos r$ on $|x|^2 = 1$ (for $r \ge \pi$, the cap is all of $\sph^d$, corresponding to threshold $\cos(\min\{r,\pi\}) = -1$). (b) Lifting endpoints to $\R^{d+5} = \R^{d+1} \oplus \R^4$ embeds the regularized Gram motion in $\sph^{d+4}$; every pairwise derivative is controlled by the convexity of a clipped Euclidean ball in the codimension-two ridge $E \cong \R^{d+3}$, and radial integration over $\R^4$ recovers the original surface measure $\sigma_d$.}
+\label{fig:geometry}
+\end{figure}
+
+\begin{remark}[Why ambient quadratic shells avoid the $\pi/2$ barrier]\label{rem:barrier}
+A natural alternative to the ambient shell functional is to work intrinsically on $\sph^3$ and ask whether the intrinsic volume $V(r) = \sigma_3(B(o,r) \cap K)$ of a geodesic ball clipped by at most two geodesic half-spaces $K$ is convex in some strictly increasing function of the radius $r$. No strictly increasing reparametrization makes all such volumes convex on $[0,b]$ when $b > \pi/2$. Indeed, take $K = H_1 \cap H_2$ on $\sph^3$, where $H_1 = B(o, \pi/2)$ is the hemisphere centered at $o$ and $H_2$ is a meridional hemisphere whose boundary passes through $o$. Then $V(r)$ increases strictly on $[0, \pi/2]$ and is identically $\pi^2/2$ on $[\pi/2, \pi]$, so under any strictly increasing reparametrization of $r$, a strictly positive secant slope is followed by a zero slope and convexity on $[0,b]$ is impossible for every $b > \pi/2$. Even for two orthogonal meridional hemispheres through $o$, the spherical shell at radius $r$ occupies one quarter of the $2$-sphere of area $4\pi\sin^2 r$, so $dV/dr = \pi\sin^2 r$; in the natural variable $z = 1 - \cos r$, one has $dV/dz = \pi\sin r$ and ${d^2V/dz^2 = \pi\cot r}$, which is strictly negative on $(\pi/2,\pi)$. Performing the variation in ambient $\R^{d+5}$ with linear cap inequalities $\ip{p_i}{x} \ge \cos(\min\{r_i,\pi\})$ before restricting to $|x|^2 = 1$ bypasses this intrinsic obstruction completely.
+\end{remark}
+
+\section{First variation of a lifted quadratic shell}
+
+Fix $d \ge 1$ and $2 \le N \le d+4$ (for $N=1$, any two points of $\sph^d$ are congruent by an orthogonal transformation, so Theorem~\ref{thm:main} holds with equality). Set
+\[
+  b = d+1, \qquad M = b+4 = d+5, \qquad m = M-2 = d+3.
+\]
+We identify $\R^b$ with the coordinate subspace $\R^b \times \{0\} \subset \R^M = \R^b \times \R^4$.
+
+Fix a smooth nonnegative test function $\eta \in C_c^\infty((0,\infty))$. For each $i \in \{1,\dots,N\}$, fix a smooth compactly supported probability density $\rho_i \in C_c^\infty(\R)$ with $\rho_i \ge 0$ and $\int_{\R} \rho_i(u)\,du = 1$, and define its cumulative distribution function
+\[
+  h_i(s) = \int_{-\infty}^s \rho_i(u)\,du.
+\]
+Then $h_i \in C^\infty(\R)$ is nondecreasing, takes values in $[0,1]$, satisfies $h_i' = \rho_i \ge 0$, and admits the mixture representation
+\begin{equation}\label{eq:mixture}
+  h_i(s) = \int_{\R} \1_{[u,\infty)}(s)\,\rho_i(u)\,du.
+\end{equation}
+Given a tuple $v = (v_1,\dots,v_N) \in (\sph^{M-1})^N$, define the smoothed intersection weight and lifted quadratic-shell functional by
+\[
+  P(x; v) = \prod_{i=1}^N h_i(\ip{v_i}{x}), \qquad \mathcal{L}(v) = \int_{\R^M} \eta''(|x|^2)\, P(x; v)\,dx.
+\]
+For a continuously differentiable curve $t \mapsto p(t) = (p_1(t),\dots,p_N(t)) \in (\sph^{M-1})^N$, write $g_{ij}(t) = \ip{p_i(t)}{p_j(t)}$ and $L(t) = \mathcal{L}(p(t))$. Note that $g_{ii}(t) \equiv 1$, and therefore $\ip{p_i'(t)}{p_i(t)} = 0$ for every $i$. For $1 \le i < j \le N$, abbreviate the mixed derivative of $P$ in its $i$-th and $j$-th scalar arguments by
+\[
+  P_{ij}(x,t) = h_i'(\ip{p_i(t)}{x})\, h_j'(\ip{p_j(t)}{x}) \prod_{k \notin \{i,j\}} h_k(\ip{p_k(t)}{x}).
+\]
+
+\begin{lemma}\label{lem:flux}
+Let $t \mapsto p(t) \in (\sph^{M-1})^N$ be continuously differentiable on an open interval $I$. Then for every $t \in I$,
+\begin{equation}\label{eq:flux}
+  L'(t) = \frac{1}{2} \sum_{1 \le i < j \le N} g_{ij}'(t) \int_{\R^M} \bigl(-\eta'(|x|^2)\bigr)\, P_{ij}(x,t)\,dx.
+\end{equation}
+Moreover, whenever $p_i(t)$ and $p_j(t)$ are linearly independent,
+\begin{equation}\label{eq:pair-sign}
+  \int_{\R^M} \bigl(-\eta'(|x|^2)\bigr)\, P_{ij}(x,t)\,dx \ge 0.
+\end{equation}
+If $p_i(t)$ and $p_j(t)$ are linearly dependent, then $g_{ij}'(t) = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $\eta''(|x|^2)$ has compact support in $\R^M$ and each $h_i$ is smooth, differentiation under the integral sign is valid and yields
+\[
+  L'(t) = \sum_{i=1}^N \int_{\R^M} \eta''(|x|^2)\, \ip{p_i'(t)}{x}\, h_i'(\ip{p_i(t)}{x}) \prod_{k \ne i} h_k(\ip{p_k(t)}{x})\,dx.
+\]
+For each fixed $t$ and $i$, the directional derivative of $\eta'(|x|^2)$ along the constant vector $p_i'(t)$ satisfies $\partial_{p_i'(t)}\bigl[\eta'(|x|^2)\bigr] = 2\ip{p_i'(t)}{x}\,\eta''(|x|^2)$. Since $\eta'(|x|^2)$ is compactly supported, integrating by parts along $p_i'(t)$ gives
+\[
+  L'(t) = \frac{1}{2} \sum_{i=1}^N \int_{\R^M} \bigl(-\eta'(|x|^2)\bigr)\, \partial_{p_i'(t)}\!\left[h_i'(\ip{p_i(t)}{x}) \prod_{k \ne i} h_k(\ip{p_k(t)}{x})\right] dx.
+\]
+By the product rule, the term differentiating $h_i'(\ip{p_i(t)}{x})$ carries the factor $\ip{p_i'(t)}{p_i(t)} = 0$ and drops out. The remaining terms differentiate $h_j(\ip{p_j(t)}{x})$ for $j \ne i$, producing the factor $\ip{p_i'(t)}{p_j(t)}$. Grouping the ordered pairs $(i,j)$ and $(j,i)$ and using $\ip{p_i'(t)}{p_j(t)} + \ip{p_j'(t)}{p_i(t)} = g_{ij}'(t)$ gives \eqref{eq:flux}.
+
+If $p_i(t)$ and $p_j(t)$ are linearly dependent, then $g_{ij}(t) = \pm 1$ is a global extremum of $g_{ij}$ on $I$, so $g_{ij}'(t) = 0$.
+
+Assume now that $p_i = p_i(t)$ and $p_j = p_j(t)$ are linearly independent, and suppress $t$ from the notation. Let $U = \operatorname{span}\{p_i, p_j\}$ and $V = U^\perp$, so that $\R^M = U \oplus V$ with $\dim U = 2$ and $\dim V = M - 2 = m$. Write $x = x_* + y$ with $x_* \in U$ and $y \in V$; then $|x|^2 = |x_*|^2 + |y|^2$. The linear map $x_* \mapsto (v_i, v_j) = (\ip{p_i}{x_*}, \ip{p_j}{x_*})$ is an isomorphism $U \to \R^2$ whose inverse maps $(v_i, v_j)$ to the unique point $x_*(v_i, v_j) \in U$ on the affine $m$-plane $\{x \in \R^M : \ip{p_i}{x} = v_i, \, \ip{p_j}{x} = v_j\}$, with constant positive Jacobian $J_{ij} = (1 - \ip{p_i}{p_j}^2)^{-1/2}$.
+
+Applying \eqref{eq:mixture} to every factor $h_k(\ip{p_k}{x})$ with $k \notin \{i,j\}$ and using Fubini's theorem (justified because $\eta'(|x|^2)$ has compact support and every $\rho_k$ is a nonnegative probability density), we rewrite the integral in \eqref{eq:pair-sign} as
+\begin{equation}\label{eq:fubini-ridge}
+  J_{ij} \int_{\R^2} \rho_i(v_i)\rho_j(v_j) \int_{\R^{N-2}} \!\left(\prod_{k \notin \{i,j\}} \rho_k(u_k)\right) \left[\int_{K(v_i,v_j,u)} \bigl(-\eta'(|x_*|^2 + |y|^2)\bigr)\,dy\right] du\,dv_i\,dv_j,
+\end{equation}
+where $u = (u_k)_{k \notin \{i,j\}} \in \R^{N-2}$ and
+\[
+  K(v_i,v_j,u) = \bigl\{y \in V : \ip{p_k}{y} \ge u_k - \ip{p_k}{x_*(v_i,v_j)} \text{ for all } k \notin \{i,j\}\bigr\}.
+\]
+Fix $(v_i, v_j, u)$ and abbreviate $K = K(v_i, v_j, u)$ and $c = |x_*(v_i, v_j)|^2$. Since $\eta'$ has compact support, $-\eta'(r) = \int_r^\infty \eta''(s)\,ds$ for every $r \in \R$. Substituting $r = c + |y|^2$ into the inner integral of \eqref{eq:fubini-ridge} and interchanging the integrals over $y \in K$ and $s \in \R$ (valid because $\eta''$ vanishes outside some bounded interval $[0,R]$, restricting $y$ to the ball $|y|^2 \le R$) yields
+\begin{equation}\label{eq:inner-W}
+  \int_K \bigl(-\eta'(c + |y|^2)\bigr)\,dy = \int_{\R} \eta''(s)\, W(s)\,ds,
+\end{equation}
+where
+\[
+  W(s) = \vol_m\bigl(\{y \in K : |y|^2 \le s - c\}\bigr)
+\]
+for $s \ge c$ and $W(s) = 0$ for $s < c$.
+
+Let $q_k$ denote the orthogonal projection of $p_k$ onto $V$. Each inequality $\ip{q_k}{y} \ge u_k - \ip{p_k}{x_*}$ with $q_k \ne 0$ defines a closed affine half-space in $V \cong \R^m$; any index with $q_k = 0$ either imposes no restriction or forces $K = \emptyset$, in which case $W \equiv 0$ is trivially convex. Otherwise $K$ is the intersection of at most $N - 2 \le d + 2 = m - 1$ affine half-spaces in $\R^m$. Since $m = d + 3 \ge 4 \ge 3$, Lemma~3 of \cite{wp2026} implies that $W$ is convex on $\R$.
+
+Because $W$ is convex on $\R$ and $\eta \ge 0$, every step size $h > 0$ satisfies
+\[
+  \int_{\R} \frac{\eta(s+h) - 2\eta(s) + \eta(s-h)}{h^2}\, W(s)\,ds
+  = \int_{\R} \eta(s)\, \frac{W(s+h) - 2W(s) + W(s-h)}{h^2}\,ds \ge 0.
+\]
+As $h \downarrow 0$, the difference quotients of $\eta$ converge uniformly to $\eta''$ on a fixed compact interval while $W$ is continuous, so letting $h \downarrow 0$ shows that \eqref{eq:inner-W} is nonnegative. Integrating this nonnegative quantity against the nonnegative densities in \eqref{eq:fubini-ridge} establishes \eqref{eq:pair-sign}.
+\end{proof}
+
+\section{Regularized Gram paths and four-normal descent}
+
+We now connect the two endpoint configurations in $\sph^d$ via a regularized positive definite Gram path in $\R^M$, descend across the four normal coordinates to $\sph^d$, and pass from smooth tests to the sharp union and intersection inequalities.
+
+\begin{proposition}\label{prop:shell-comparison}
+Under the hypotheses of Theorem~\ref{thm:main} with $2 \le N \le d+4$, and with $\eta, h_1, \dots, h_N$ as in Section~2,
+\[
+  \mathcal{L}(q_1,\dots,q_N) \le \mathcal{L}(p_1,\dots,p_N),
+\]
+where $p_i, q_i \in \sph^d \subset \R^b$ are embedded in $\R^M = \R^b \times \R^4$ via $z \mapsto (z,0)$.
+\end{proposition}
+
+\begin{proof}
+Let $A = (\ip{p_i}{p_j})_{i,j=1}^N$ and $B = (\ip{q_i}{q_j})_{i,j=1}^N$ be the Gram matrices of the two endpoint configurations. Both $A$ and $B$ are symmetric positive semidefinite with unit diagonal, and since $\cos$ is decreasing on $[0,\pi]$, the expansion hypothesis $d_S(p_i,p_j) \le d_S(q_i,q_j)$ is equivalent to $B_{ij} \le A_{ij}$ for all $i,j$.
+
+For each $\varepsilon > 0$ and $t \in [0,1]$, define the regularized Gram matrix
+\[
+  G_\varepsilon(t) = \frac{1}{1+\varepsilon}\bigl((1-t)A + tB + \varepsilon I_N\bigr).
+\]
+Then $G_\varepsilon(t)$ has unit diagonal, is strictly positive definite on an open neighborhood of $[0,1]$, and satisfies $(G_\varepsilon'(t))_{ij} = (B_{ij} - A_{ij})/(1+\varepsilon) \le 0$ for all $i,j$. Because the Cholesky factorization of a strictly positive definite matrix depends smoothly on its entries, there is a smooth curve of upper-triangular matrices $t \mapsto U_\varepsilon(t) \in \R^{N \times N}$ with positive diagonal entries such that $U_\varepsilon(t)^\top U_\varepsilon(t) = G_\varepsilon(t)$. Since $N \le d+4 < M$, embedding the columns of $U_\varepsilon(t)$ into the first $N$ coordinates of $\R^M$ produces a smooth curve $t \mapsto p^{(\varepsilon)}(t) = (p_1^{(\varepsilon)}(t),\dots,p_N^{(\varepsilon)}(t)) \in (\sph^{M-1})^N$ whose pairwise inner products equal $G_\varepsilon(t)$.
+
+For every $t \in [0,1]$ and $i < j$, the vectors $p_i^{(\varepsilon)}(t)$ and $p_j^{(\varepsilon)}(t)$ are linearly independent (indeed, all $N$ columns are linearly independent because $G_\varepsilon(t) \succ 0$) and $(G_\varepsilon'(t))_{ij} \le 0$. Lemma~\ref{lem:flux} therefore gives $\frac{d}{dt}\mathcal{L}(p^{(\varepsilon)}(t)) \le 0$ on $[0,1]$, whence
+\begin{equation}\label{eq:eps-ineq}
+  \mathcal{L}(p^{(\varepsilon)}(1)) \le \mathcal{L}(p^{(\varepsilon)}(0)) \qquad \text{for every } \varepsilon > 0.
+\end{equation}
+
+We pass to the limit $\varepsilon \downarrow 0$ using orthogonal invariance and compactness. Because $|x|^2$ and Lebesgue measure on $\R^M$ are $O(M)$-invariant, $\mathcal{L}(Rv_1,\dots,Rv_N) = \mathcal{L}(v_1,\dots,v_N)$ for every $R \in O(M)$. If two tuples $v, w \in (\sph^{M-1})^N$ have the same Gram matrix, the correspondence $v_i \mapsto w_i$ extends to a linear isometry $\operatorname{span}\{v_i\} \to \operatorname{span}\{w_i\}$ and hence to an orthogonal transformation $R \in O(M)$ with $Rv_i = w_i$; thus $\mathcal{L}(v)$ depends only on the Gram matrix of $v$. Moreover, dominated convergence (using the compact support of $\eta''(|x|^2)$ and the continuity and boundedness of $h_i$) shows that $\mathcal{L}$ is continuous on $(\sph^{M-1})^N$.
+
+Take a sequence $\varepsilon_k \downarrow 0$. Since $(\sph^{M-1})^N$ is compact, after passing to a subsequence we may assume $p^{(\varepsilon_k)}(0) \to \tilde p$ and $p^{(\varepsilon_k)}(1) \to \tilde q$ in $(\sph^{M-1})^N$. By continuity of inner products, the Gram matrix of $\tilde p$ is $\lim_{k\to\infty} G_{\varepsilon_k}(0) = A$ and that of $\tilde q$ is $\lim_{k\to\infty} G_{\varepsilon_k}(1) = B$. Since $(p_1,\dots,p_N)$ and $(q_1,\dots,q_N)$ share the Gram matrices $A$ and $B$ respectively, orthogonal invariance and \eqref{eq:eps-ineq} yield
+\[
+  \mathcal{L}(q) = \mathcal{L}(\tilde q) = \lim_{k\to\infty} \mathcal{L}(p^{(\varepsilon_k)}(1))
+  \le \lim_{k\to\infty} \mathcal{L}(p^{(\varepsilon_k)}(0)) = \mathcal{L}(\tilde p) = \mathcal{L}(p). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Four-normal descent]\label{lem:descent}
+For every $\eta \in C_c^\infty((0,\infty))$ and every $z \in \R^b$,
+\[
+  \int_{\R^4} \eta''(|z|^2 + |y|^2)\,dy = \pi^2 \eta(|z|^2).
+\]
+\end{lemma}
+
+\begin{proof}
+Since the surface area of $\sph^3$ is $2\pi^2$, integrating in polar coordinates on $\R^4$ and substituting $u = |y|^2$ (so $du = 2\rho\,d\rho$ and $2\pi^2 \rho^3\,d\rho = \pi^2 u\,du$) gives
+\[
+  \int_{\R^4} \eta''(|z|^2 + |y|^2)\,dy = \pi^2 \int_0^\infty u\,\eta''(|z|^2 + u)\,du.
+\]
+Since $\eta$ vanishes outside a bounded interval, two integrations by parts yield
+\[
+  \int_0^\infty u\,\eta''(|z|^2 + u)\,du
+  = \bigl[u\,\eta'(|z|^2+u)\bigr]_0^\infty - \int_0^\infty \eta'(|z|^2+u)\,du
+  = -\bigl[\eta(|z|^2+u)\bigr]_0^\infty = \eta(|z|^2). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The case $N=1$ is immediate by rotational invariance of $\sigma_d$, so assume $2 \le N \le d+4$.
+
+\smallskip
+\noindent\emph{Step 1: Reduction to smooth averages on $\sph^d$.}
+When all centers lie in $\R^b \times \{0\}$, the weight $P(z,y; v) = \prod_{i=1}^N h_i(\ip{v_i}{z})$ is independent of $y \in \R^4$. Since $\eta''(|z|^2 + |y|^2)$ has compact support in $\R^M$ and $0 \le P \le 1$, Fubini's theorem and Lemma~\ref{lem:descent} reduce Proposition~\ref{prop:shell-comparison} to
+\[
+  \int_{\R^b} \eta(|z|^2) \prod_{i=1}^N h_i(\ip{q_i}{z})\,dz
+  \le \int_{\R^b} \eta(|z|^2) \prod_{i=1}^N h_i(\ip{p_i}{z})\,dz.
+\]
+Writing $z = rv$ in polar coordinates ($r > 0$, $v \in \sph^d$, $dz = r^d\,dr\,d\sigma_d(v)$), we obtain
+\begin{equation}\label{eq:radial-test}
+  \int_0^\infty \eta(r^2)\, r^d \bigl(\Phi_p(r) - \Phi_q(r)\bigr)\,dr \ge 0
+\end{equation}
+for every nonnegative $\eta \in C_c^\infty((0,\infty))$, where
+\[
+  \Phi_p(r) = \int_{\sph^d} \prod_{i=1}^N h_i(r\ip{p_i}{v})\,d\sigma_d(v), \qquad
+  \Phi_q(r) = \int_{\sph^d} \prod_{i=1}^N h_i(r\ip{q_i}{v})\,d\sigma_d(v).
+\]
+Because the functions $h_i$ are continuous and bounded in $[0,1]$, dominated convergence shows that $\Phi_p - \Phi_q$ is continuous on $(0,\infty)$. If $\Phi_p(1) - \Phi_q(1) < 0$, then $\Phi_p(r) - \Phi_q(r) < 0$ on some interval $(1-\delta, 1+\delta) \subset (0,\infty)$; picking a nonzero nonnegative $\eta \in C_c^\infty(((1-\delta)^2, (1+\delta)^2))$ makes the integral in \eqref{eq:radial-test} strictly negative, a contradiction. Hence $\Phi_q(1) \le \Phi_p(1)$, that is,
+\begin{equation}\label{eq:smooth-sphere}
+  \int_{\sph^d} \prod_{i=1}^N h_i(\ip{q_i}{v})\,d\sigma_d(v)
+  \le \int_{\sph^d} \prod_{i=1}^N h_i(\ip{p_i}{v})\,d\sigma_d(v).
+\end{equation}
+
+\smallskip
+\noindent\emph{Step 2: Sharp closed intersections for arbitrary real thresholds.}
+Let $a_1, \dots, a_N \in \R$ be arbitrary real thresholds. For each $\varepsilon > 0$ and each $i$, choose a smooth probability density $\rho_{i,\varepsilon} \ge 0$ supported in $[a_i - \varepsilon, a_i]$, and let $h_{i,\varepsilon}(s) = \int_{-\infty}^s \rho_{i,\varepsilon}(u)\,du$. For every $s \ge a_i$ one has $h_{i,\varepsilon}(s) = 1$ for all $\varepsilon > 0$, while for every $s < a_i$ one has $h_{i,\varepsilon}(s) = 0$ once $\varepsilon < a_i - s$. Thus $h_{i,\varepsilon}(s) \to \1_{[a_i,\infty)}(s)$ pointwise at every $s \in \R$, including at the boundary $s = a_i$. Applying \eqref{eq:smooth-sphere} to $(h_{1,\varepsilon},\dots,h_{N,\varepsilon})$ and letting $\varepsilon \downarrow 0$ via bounded convergence on $\sph^d$ gives
+\begin{equation}\label{eq:closed-thresh}
+  \sigma_d\!\left(\bigcap_{i=1}^N \{v \in \sph^d : \ip{q_i}{v} \ge a_i\}\right)
+  \le \sigma_d\!\left(\bigcap_{i=1}^N \{v \in \sph^d : \ip{p_i}{v} \ge a_i\}\right).
+\end{equation}
+Given radii $r_1,\dots,r_N \ge 0$, set $a_i = \cos(\min(r_i, \pi))$. For every $v \in \sph^d$, we have $v \in B(p_i, r_i)$ if and only if $\ip{p_i}{v} \ge a_i$ (covering $r_i = 0$, where $a_i = 1$, and $r_i \ge \pi$, where $a_i = -1$ and $B(p_i, r_i) = \sph^d$). Substituting these thresholds into \eqref{eq:closed-thresh} yields the intersection inequality of Theorem~\ref{thm:main}.
+
+\smallskip
+\noindent\emph{Step 3: Open intersections and closed unions.}
+For any real thresholds $b_1,\dots,b_N \in \R$, finiteness of $N$ gives the monotone representation
+\[
+  \bigcap_{i=1}^N \{v \in \sph^d : \ip{p_i}{v} > b_i\}
+  = \bigcup_{k=1}^\infty \bigcap_{i=1}^N \{v \in \sph^d : \ip{p_i}{v} \ge b_i + 1/k\}.
+\]
+Applying \eqref{eq:closed-thresh} with thresholds $b_i + 1/k$ and using upward continuity of the finite measure $\sigma_d$ yields
+\begin{equation}\label{eq:open-thresh}
+  \sigma_d\!\left(\bigcap_{i=1}^N \{v \in \sph^d : \ip{q_i}{v} > b_i\}\right)
+  \le \sigma_d\!\left(\bigcap_{i=1}^N \{v \in \sph^d : \ip{p_i}{v} > b_i\}\right).
+\end{equation}
+Finally, set $a_i = \cos(\min(r_i, \pi))$ again. Replacing each center by its antipode leaves the Gram matrices $A$ and $B$ unchanged, so $(-p_1,\dots,-p_N)$ and $(-q_1,\dots,-q_N)$ still satisfy the pairwise expansion hypothesis. Because
+\[
+  \sph^d \setminus \bigcup_{i=1}^N B(p_i, r_i)
+  = \bigcap_{i=1}^N \{v \in \sph^d : \ip{p_i}{v} < a_i\}
+  = \bigcap_{i=1}^N \{v \in \sph^d : \ip{-p_i}{v} > -a_i\}
+\]
+and likewise for $q$, applying \eqref{eq:open-thresh} to $(-p_i)$ and $(-q_i)$ with $b_i = -a_i$ and subtracting from $\sigma_d(\sph^d)$ gives
+\[
+  \sigma_d\!\left(\bigcup_{i=1}^N B(p_i, r_i)\right)
+  \le \sigma_d\!\left(\bigcup_{i=1}^N B(q_i, r_i)\right),
+\]
+completing the proof.
+\end{proof}
+
+\section{Formal verification and acknowledgments}
+
+The complete proof of Theorem~\ref{thm:main}, directly stated for the intrinsic geodesic distance $d_S(p,q) = \arccos\ip{p}{q}$ and the canonical surface measure $\sigma_d$ on $\sph^d$ ($d \ge 1$, $1 \le N \le d+4$, arbitrary individually fixed radii $r_i \ge 0$), has been formalized and kernel-checked in Lean~4.19.0 against Mathlib commit \texttt{c44e0c8e} (using the Euclidean clipped-ball formalization from revision \texttt{da74e604} of the authors' companion repository for \cite{wp2026}).
+
+The formalization mirrors the structure of Sections~2 and~3 closely, using the endpoint-flat smooth reparametrization $\tau(t) = (1 - \cos(\pi t))/2$ in the normalized Cholesky path $G_\varepsilon(\tau(t))$ and an explicit smooth bump $\eta(s) = \exp(-1/(w^2 - (s-1)^2))$ on $(1-w, 1+w)$. The terminal declaration \texttt{CurvedKP.Endpoint.spherical\_kneser\_poulsen} in \texttt{SphericalKP.lean} is audited across 47 public local theorems and 48 local and dependency modules; a fresh replay verifies that every public local theorem depends exclusively on Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, no custom axioms, and no numerical approximations in the proof chain.
+
+\paragraph{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng formulated the spherical comparison problem and specified the range of dimensions and radii, including caps larger than a hemisphere. They directed revisions and checked and understood parts of the mathematical argument and its formalization. Codex assisted with the literature search, derivation of the shell comparison, Lean implementation and proof replay, and drafting of the manuscript. Google Gemini assisted with revision and exposition.
+
+\begin{thebibliography}{9}
+
+\bibitem{abpr2026}
+A.~Arman, A.~Bondarenko, A.~Prymak, and D.~Radchenko,
+\emph{The Kneser--Poulsen conjecture for $d+5$ balls and uniform contractions},
+preprint, \href{https://arxiv.org/abs/2611.41086v1}{arXiv:2611.41086v1} (2026).
+
+\bibitem{bc2002}
+K.~Bezdek and R.~Connelly,
+\emph{Pushing disks apart -- the Kneser--Poulsen conjecture in the plane},
+J.~Reine Angew.\ Math.\ \textbf{553} (2002), 221--236.
+\href{https://doi.org/10.1515/crll.2002.101}{doi:10.1515/crll.2002.101}.
+
+\bibitem{bc2004}
+K.~Bezdek and R.~Connelly,
+\emph{The Kneser--Poulsen conjecture for spherical polytopes},
+Discrete Comput.\ Geom.\ \textbf{32} (2004), 101--106.
+\href{https://doi.org/10.1007/s00454-004-0831-1}{doi:10.1007/s00454-004-0831-1}.
+
+\bibitem{cs2006}
+B.~Csik\'os,
+\emph{A Schl\"afli-type formula for polytopes with curved faces and its application to the Kneser--Poulsen conjecture},
+Monatsh.\ Math.\ \textbf{147} (2006), no.~4, 273--292.
+\href{https://doi.org/10.1007/s00605-005-0363-7}{doi:10.1007/s00605-005-0363-7}.
+
+\bibitem{gorb2018}
+I.~Gorbovickis,
+\emph{The central set and its application to the Kneser--Poulsen conjecture},
+Discrete Comput.\ Geom.\ \textbf{59} (2018), no.~4, 784--801.
+\href{https://doi.org/10.1007/s00454-018-9974-3}{doi:10.1007/s00454-018-9974-3}.
+
+\bibitem{kneser1955}
+M.~Kneser,
+\emph{Einige Bemerkungen \"uber das Minkowskische Fl\"achenmass},
+Arch.\ Math.\ \textbf{6} (1955), 382--390.
+
+\bibitem{poulsen1954}
+E.~T.~Poulsen,
+\emph{Problem 10},
+Math.\ Scand.\ \textbf{2} (1954), 346.
+
+\bibitem{wp2026}
+P.~Wu and Q.~Peng,
+\emph{The Kneser--Poulsen volume inequalities for $d+4$ balls},
+preprint (2026),
+\href{https://doi.org/10.5281/zenodo.24623358}{doi:10.5281/zenodo.24623358}.
+
+\end{thebibliography}
+
+\end{document}
