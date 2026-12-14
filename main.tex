@@ -45,15 +45,18 @@ cannot increase if $N\le d+5$ or $r=\rank(A+B)\le d+4$.
 The radii $r_i\ge0$ are individually fixed and may lie on either side
 of $\pi/2$. The proof treats arbitrary real inner-product thresholds
 $c_i$ and all degeneracies without perturbing the centers. The rank
-bound covers every finite family on $\sph^1$ and $\sph^2$. The flat
-limit gives the Euclidean inequalities for $d+5$ balls.
+bound covers every finite family on $\sph^1$ and $\sph^2$.
 
-We lift the linear Gram pencil at its fixed interior rank. At rank
-$d+4$ we prove convexity of a square-root integral with several
-affine denominators by moving both endpoints of a time interval.
-At $r=N=d+5$ the independent cuts give a planar integral whose
-weight $h$ has convex fourth root. We also give an independent
-divided-difference proof on $\sph^2$. For every $d\ge3$, a family of
+Arman, Bondarenko, Prymak and Radchenko (ABPR)~\cite[Theorems~1.1 and~1.2]{ABPR2026}
+proved the Euclidean $d+5$ comparison and the intersection inequality
+for uniform contractions of congruent balls. Our flat limit recovers
+the former. We lift the linear Gram pencil at its fixed interior rank.
+At $r=N=d+5$ the independent cuts give a planar integral. We adapt
+the chord argument of ABPR~\cite[Lemma~5.1 and Appendix~A]{ABPR2026}
+to affine denominators that may vanish at the strip endpoints.
+Translating the radial weight gives the square-root estimate needed
+at rank $d+4$. We also derive its second derivative directly.
+For every $d\ge3$, a family of
 $d+6$ caps of joint rank $d+5$ has a nonconvex individual pair
 contribution, showing sharpness of this step. For $d\ge4$ a
 separate example attains joint rank $d+6$.
@@ -80,14 +83,15 @@ the plane and for $N\le d+3$ balls in $\R^d$. For a survey see
 Bezdek, L\'angi and Nasz\'odi~\cite{BLN2026}.
 
 In dimensions $d\ge3$, Wu and Peng~\cite{WP2026Balls} proved the
-Euclidean inequalities for $N\le d+4$, and Arman, Bondarenko, Prymak
-and Radchenko~\cite{ABPR2026} (ABPR) proved them for $N\le d+5$.
-Another line of work concerns uniform contractions, in which one
-number separates all final pairwise distances from all initial ones.
-For congruent balls, Bezdek and Nasz\'odi~\cite{BN2018} obtained
-comparisons under cardinality hypotheses. ABPR proved the intersection
-volume inequality for uniform contractions of congruent balls in all
-dimensions with no cardinality restriction.
+Euclidean inequalities for $N\le d+4$. Another line of work concerns
+uniform contractions, in which one positive number separates all
+final pairwise distances from all initial ones. For congruent balls,
+Bezdek and Nasz\'odi~\cite{BN2018} obtained comparisons under cardinality
+hypotheses. Arman, Bondarenko, Prymak and Radchenko
+(ABPR)~\cite[Theorems~1.1 and~1.2]{ABPR2026} proved both Euclidean
+inequalities for $d\ge3$ and $N\le d+5$ with arbitrary radii, and the
+intersection volume inequality for uniform contractions of congruent
+balls in every dimension with no cardinality restriction.
 
 On $\sph^d$, Bezdek and Connelly~\cite{BC2004} proved both inequalities
 for any finite family of hemispheres. The curved Schl\"afli-type
@@ -141,6 +145,42 @@ perturbation of the configurations. For $d=1,2$ the assertions hold
 for every finite $N$.
 \end{theorem}
 
+\begin{remark}[Elliptical distributions and the dimension of the generator]
+Let $b=d+1$ and let $X$ be uniform on $\sph^d\subset\R^b$. Rotation
+invariance defines the spherical characteristic generator $\Omega_b$ by
+\[
+ \Omega_b(|\xi|^2)=\E e^{i\langle\xi,X\rangle},\qquad
+ \E e^{i\lambda^{\trans}P^{\trans}X}=\Omega_b(\lambda^{\trans}A\lambda).
+\]
+Thus $P^{\trans}X$ and $Q^{\trans}X$ are elliptical with scatter
+matrices $A$ and $B$. The intersection inequality says precisely that
+$\Pr(Q^{\trans}X\ge c)\le\Pr(P^{\trans}X\ge c)$ for every $c\in\R^N$,
+with coordinatewise inequalities. This upper-orthant comparison would
+follow from supermodular order, since upper-orthant indicators are
+supermodular.
+
+For elliptical laws with equal marginals and a common generator, the
+supermodular comparisons of Yin~\cite{Yin2021} and Ansari and
+R\"uschendorf~\cite{AR2021} use precisely this ordering of the
+off-diagonal entries. The dimension matters here. Yin requires a
+generator admissible in dimension $N$. Ansari and R\"uschendorf allow
+admissibility to depend on the rank, but their passage to singular
+matrices uses positive-definite perturbations with the same generator.
+For positive-definite scatter, an invertible linear change of variables
+would make $\Omega_b(|\lambda|^2)$ a characteristic function on $\R^N$.
+
+This holds for $N\le b$ by projection and fails for every $N>b$.
+Indeed, a rotationally invariant vector $Z$ with this law would have
+every $b$-coordinate subvector uniform on $\sph^d$ by uniqueness of
+characteristic functions. Almost surely, simultaneously for all
+$b$-element sets $S$, we would have $\sum_{i\in S}Z_i^2=1$.
+Exchanging one index at a time forces $Z_1^2=\cdots=Z_N^2=1/b$.
+This contradicts the continuous coordinate law on $\sph^d$ for $b\ge2$.
+Thus the fixed-generator perturbation fails precisely for $N>d+1$,
+where both scatter matrices are necessarily singular. The lift
+below proves the comparison independently of these ordering theorems.
+\end{remark}
+
 The cardinality bound matches the Euclidean bound of ABPR. In fact
 one can recover the latter from Theorem~\ref{thm:spherical} by
 shrinking the configurations into a neighborhood of a pole.
@@ -178,14 +218,27 @@ When $r\le d+3$, two unused coordinates supply the area of a disk,
 a positive part of an affine function of the level. When $r=d+4$,
 the last coordinate supplies only the length of an interval. To
 recover convexity we move the two endpoints of the contributing
-\emph{time} interval. In this step we replace the affine time
-correction in \cite[Lemma~6.1]{ABPR2026} by a sum of reciprocals of
-affine functions with nonnegative coefficients. Finally, if
-$r=M$ and $N\le M$, the cuts are independent. The sum of their
-remaining slacks supplies a variable to integrate together with time.
-Our planar argument adapts \cite[Lemma~5.1 and Appendix~A]{ABPR2026}
-and allows denominators that vanish at an endpoint. We prove all
-these ingredients below.
+\emph{time} interval. The transport in \cite[Lemma~6.1]{ABPR2026}
+applies here with a different weight and a concave root factor
+coming from several reciprocal affine terms. It yields an explicit
+second derivative in \eqref{eq:time-second}.
+
+Finally, if $r=M$ and $N\le M$, the cuts are independent. The sum of
+their remaining slacks supplies a radial variable to integrate together
+with time. We adapt \cite[Lemma~5.1 and Appendix~A]{ABPR2026} directly
+on the open strip, where the affine denominators are positive but may
+vanish at either endpoint. One could also add $\epsilon/\tau$, perturb
+$\ell_j$ to $\ell_j+\delta$ and then remove the perturbations in reverse
+order. Indeed, appending $\sqrt\epsilon$ to each of $Y_P,Y_Q$ adds
+$\epsilon/\tau$ and confines $t$ to a compact subinterval at fixed
+level. If any component depends on $\rho$, the sublevels are then
+uniformly bounded in $\rho$ for $0<\delta\le1$ and each limiting level
+has at most two points per time slice. Dominated convergence in $\delta$
+and monotone convergence in $\epsilon$ suffice. Otherwise the integral
+is zero or infinite according as the strict sublevel is empty or not.
+The chord proof avoids this extra limit. Translating the radial
+weight in Lemma~\ref{lem:planar} also gives Lemma~\ref{lem:time}, as
+shown after the planar proof.
 
 Section~\ref{sec:full} completes both comparisons.
 Section~\ref{sec:two} gives an independent proof on the two-sphere
@@ -267,19 +320,20 @@ $\varphi_i\in C_c^\infty(\R)$. For $w\in\R^N$ write
  H_{ij}(w)=\varphi_i(w_i)\varphi_j(w_j)\prod_{e\ne i,j}h_e(w_e)
  \quad(i\ne j).
 \]
-These are bounded, continuous, nonnegative functions, and
+These functions are bounded, continuous and nonnegative, with
 $H_{ij}=\partial_i\partial_jH$. Let $V_t$ have columns $v_i(t)$ from
-Lemma~\ref{lem:pencil}. For a pair of distinct labels define
-\begin{equation}\label{eq:ball}
+Lemma~\ref{lem:pencil}. For $i\ne j$ we introduce the following
+ball integral, writing $s_+=\max(s,0)$. The bound in the second
+line follows from $0\le h_e\le1$.
+\begin{gather}
+ \label{eq:ball}
  W_{ij}^D(s)=\int_0^1\int_{\R^D}
-     \ind_{\{|x|^2<s\}} H_{ij}(V_t^{\trans}x)\dd x\dd t.
-\end{equation}
-With $s_+=\max(s,0)$, we have
-\[
+     \ind_{\{|x|^2<s\}} H_{ij}(V_t^{\trans}x)\dd x\dd t,\\
+ \label{eq:ball-bound}
  0\le W_{ij}^D(s)\le
  \|\varphi_i\|_\infty\|\varphi_j\|_\infty
  \vol_D\bigl(B_D(0,\sqrt{s_+})\bigr).
-\]
+\end{gather}
 In particular $W_{ij}^D$ is finite, locally bounded and zero for
 $s\le0$. We use strict sublevels of the squared norm throughout.
 Their level sets are Lebesgue null, including the level zero.
@@ -330,7 +384,7 @@ Consequently
                          H_{ij}(V_t^{\trans}x)\dd x .
 \end{equation}
 The right side is bounded uniformly for $0<t<1$ by compact support
-and the same ball estimate as in \eqref{eq:ball}. We integrate first
+and the same ball estimate as in \eqref{eq:ball-bound}. We integrate first
 over $[\epsilon,1-\epsilon]$ and then let $\epsilon\downarrow0$.
 This avoids endpoint derivatives and division by any angle between
 centers.
@@ -342,7 +396,7 @@ in time turns each inner integral into
 \begin{equation}\label{eq:pairing}
                        \int_{\R}\eta''(s)W_{ij}^M(s)\dd s .
 \end{equation}
-Indeed $-\eta'(u)=\int_u^\infty\eta''(s)\dd s$, and the ball estimate
+Indeed $-\eta'(u)=\int_u^\infty\eta''(s)\dd s$, and \eqref{eq:ball-bound}
 on the support of $\eta''$ gives absolute integrability. For a finite
 convex function $W$ this pairing is nonnegative. To see this, write
 $\Delta_\delta^2 f(s)=f(s+\delta)-2f(s)+f(s-\delta)$. Translation
@@ -388,10 +442,10 @@ $[c_i-\epsilon,c_i]$ by translating and rescaling a smooth
 probability density. Then $h_i(s)\to\ind_{\{s\ge c_i\}}$ at every
 $s$, with value one at equality. Bounded convergence in the
 comparison at $R=1$ proves the closed intersection inequality.
-For any thresholds $b_i$,
+For any thresholds $\gamma_i$,
 \[
- \bigcap_i\{x\in\sph^d:\langle p_i,x\rangle>b_i\}
-   =\bigcup_{n\ge1}\bigcap_i K(p_i,b_i+1/n).
+ \bigcap_i\{x\in\sph^d:\langle p_i,x\rangle>\gamma_i\}
+   =\bigcup_{n\ge1}\bigcap_i K(p_i,\gamma_i+1/n).
 \]
 Indeed finitely many positive margins have positive minimum.
 Continuity from below gives the comparison for open intersections.
@@ -416,7 +470,7 @@ lemma is that the factor left after removing the two moving roots
 may itself have nonzero curvature.
 
 \begin{lemma}[Time interval with affine denominators]\label{lem:time}
-Let $k\ge0$ and, for $1\le j\le k$, let
+Let $k\ge0$ be an integer and, for $1\le j\le k$, let
 \[
  \ell_j(t)=(1-t)\alpha_j+t\beta_j,\qquad
  \alpha_j,\beta_j\ge0,\qquad \alpha_j+\beta_j>0.
@@ -512,7 +566,11 @@ first $s$-derivatives there. Hence the product of the new endpoint
 distances is $T(t)$ times a smooth, uniformly positive factor.
 Together with \eqref{eq:factor}, this bounds both
 $w(\chi_s)A_{v+s}(\chi_s)\partial_t\chi_s$ and its $s$-derivative
-by a constant times $T^{-1/2}$. Since
+by $C T^{-1/2}$. The $C^1$ bounds on $\chi_s$ and the endpoint
+ratios, the positive lower bounds on those ratios and the constant
+$C$ can all be chosen uniformly for $v$ in any compact subset of
+$(\mu,\infty)$ and $|s|$ sufficiently small, by smoothness on a
+slightly larger compact level interval. Since
 $\partial_s\chi_s|_{s=0}=\xi$, the derivative under the integral
 in \eqref{eq:time-first} is the combined expression
 \[
@@ -590,7 +648,7 @@ Writing $J_y$ for this choice, we obtain
 \]
 Tonelli's theorem applies to these nonnegative integrands even if
 $y_P=0$ or $y_Q=0$. Lemma~\ref{lem:time} gives convexity under this
-positive integral, and \eqref{eq:ball} gives finiteness.
+positive integral, and \eqref{eq:ball-bound} gives finiteness.
 \end{proof}
 
 Together with Lemma~\ref{lem:shell}, this proves the rank assertion
@@ -608,6 +666,7 @@ denominators to vanish at the ends of the time interval. The proof
 follows the chord argument of \cite[Lemma~5.1 and Appendix~A]{ABPR2026}.
 
 \begin{lemma}[Planar convexity]\label{lem:planar}
+Let $k\ge0$ be an integer.
 On the strip $0<t<1$, $\rho\in\R$, let $Y_P,Y_Q$ be vector-valued
 affine functions of $(t,\rho)$ and $Y_j$ scalar affine functions
 of the same variables, $1\le j\le k$. Let the $\ell_j$ satisfy
@@ -678,8 +737,11 @@ To see it, expand
  Q=\tau v-t|Y_P|^2-(1-t)|Y_Q|^2
         -\sum_j\frac{\tau Y_j^2}{\ell_j}-\epsilon-\epsilon\tau\rho^2 .
 \]
-The first three terms have degree at most three in $x$. The last
-term and the terms with constant denominator have nonnegative
+The first three terms have degree at most three in $x$. Here a
+denominator is called constant if it is constant after restriction
+to the chord. This includes every $\ell_j(t(x))$ when $t'=0$,
+even if $\ell_j$ varies with $t$. The last term and the terms
+with constant denominator have nonnegative
 fourth-degree coefficients, since the quadratic coefficient of
 $\tau$ is $-(t')^2$. For each nonconstant denominator, polynomial
 division gives a polynomial of degree at most three and a remainder
@@ -727,7 +789,11 @@ endpoints solve
 \]
 At $s=0$ the derivative $-xV$ is nonzero at each root. The implicit
 function theorem gives local smooth branches in direction and
-level. They agree on overlaps by uniqueness on each ray. A finite
+level. Since the original $Q(t,\rho)=\tau(t)(v-F_\epsilon(t,\rho))$
+is smooth on $(0,1)\times\R$, the roots and their $s$-derivatives
+vary smoothly with the direction angle $\psi$ even across $t'=0$,
+independently of the polynomial division. The branches agree on
+overlaps by uniqueness on each ray. A finite
 cover of the direction circle works for both signs and gives
 uniform bounds on the first two $s$-derivatives for small $|s|$.
 All intervals lie in a common compact sublevel in the strip.
@@ -799,30 +865,32 @@ $\rho$ require no extension. Where $h>0$ we conclude that
 \noindent\emph{Monotonicity along the chord.}
 For this calculation put
 \[
- G=\frac{g'}g,\qquad D=\frac{V'}V,\qquad T=-\frac{V''}V,\qquad
+ G=\frac{g'}g,\qquad D_V=\frac{V'}V,\qquad T=-\frac{V''}V,\qquad
  R=\frac Vg,\qquad U=-\frac{g''}g,\qquad \beta=xG .
 \]
-Differentiating $\mathcal L=\sqrt g\,(h'-Dh)/V^2$ and using
-$D'=-T-D^2$ yields
+Differentiating $\mathcal L=\sqrt g\,(h'-D_Vh)/V^2$ and using
+$D_V'=-T-D_V^2$ yields
 \begin{equation}\label{eq:chord-sign}
  \mathcal L'=\frac{\sqrt g}{V^2}
- \left[h''+\left(\tfrac G2-3D\right)h'
-               +\left(3D^2-\tfrac{GD}2+T\right)h\right].
+ \left[h''+\left(\tfrac G2-3D_V\right)h'
+               +\left(3D_V^2-\tfrac{G D_V}2+T\right)h\right].
 \end{equation}
 For $h>0$, the bracket divided by $h$ is bounded below by a
-quadratic in $h'/h$ with leading coefficient $3/4$. The negative
-of its discriminant satisfies
+quadratic in $h'/h$ with leading coefficient $3/4$. By
+\eqref{eq:profile-bounds} and $V'=3g'+xg''$ we have
+\[
+ R=2+\beta\in(0,3),\qquad R D_V=3G-xU,\qquad RT\ge U\ge0.
+\]
+Hence the negative of its discriminant, multiplied by $R$, satisfies
 \[
 \begin{aligned}
- 3\left(3D^2-\tfrac{GD}2+T\right)-\left(\tfrac G2-3D\right)^2
-   &=3T+\tfrac32GD-\tfrac14G^2\\
-   &\ge\frac{(3-3\beta/2)U+(4-\beta/4)G^2}{R}\ge0 .
+ R\left[3\left(3D_V^2-\tfrac{G D_V}2+T\right)
+                -\left(\tfrac G2-3D_V\right)^2\right]
+   &=R\left(3T+\tfrac32 G D_V-\tfrac14G^2\right)\\
+   &\ge (3-\tfrac32\beta)U+(4-\tfrac14\beta)G^2\ge0 .
 \end{aligned}
 \]
-Indeed, \eqref{eq:profile-bounds} gives $U\ge0$,
-$0<R=2+\beta<3$ and $T\ge U/R$, while $V'=3g'+xg''$ gives
-$D=(3G-xU)/R$. Substitution gives the first inequality, and
-$\beta<1$ gives the second. At $\rho\le0$ all of $h,h',h''$
+The last sign follows from $\beta<1$. At $\rho\le0$ all of $h,h',h''$
 vanish. Thus $\mathcal L'\ge0$ everywhere on the chord.
 
 It follows from \eqref{eq:chord-second} that
@@ -835,6 +903,37 @@ $\{F<v\}$ as $\epsilon\downarrow0$. Monotone convergence gives
 \eqref{eq:plane} and preserves the convexity inequality in the
 extended sense.
 \end{proof}
+
+\begin{remark}[Translating the radial weight]
+Lemma~\ref{lem:time} also follows from Lemma~\ref{lem:planar}.
+Take $a,b_0>0$, an integer $m\ge4+k/2$ and $R>0$. In
+\eqref{eq:plane} choose
+\[
+ Y_P=(\sqrt a,\rho-R),\qquad Y_Q=(\sqrt{b_0},\rho-R),\qquad
+ Y_j=\sqrt{c_j}.
+\]
+Then $F_R=\phi(t)+(\rho-R)^2/\tau(t)$. Write $I_R$ for the resulting
+integral. With $z=\rho-R$ we have
+\[
+ R^{-m}I_R(v)=\int_0^1\frac{w(t)}{\tau(t)^2}
+   \int_{\{z^2<\tau(t)(v-\phi(t))\}} (1+z/R)_+^m\dd z\dd t .
+\]
+For $v>0$ the domain of integration satisfies $\phi(t)<v$, confining
+$t$ to a compact subinterval of $(0,1)$, and $|z|\le\sqrt v/2$
+since $\tau\le1/4$. Thus for $R\ge1$
+the integrands have a common integrable bound. Dominated convergence
+and the length of the inner interval give
+\[
+ \lim_{R\to\infty} R^{-m}I_R(v)
+   =2\int_0^1 w(t)\tau(t)^{-3/2}(v-\phi(t))_+^{1/2}\dd t=2J(v).
+\]
+Both sides vanish for $v\le0$. Convexity passes to the pointwise
+limit. Adding $\epsilon>0$ to $a,b_0$ and letting $\epsilon\downarrow0$
+covers zero coefficients as before. The elementary proof in
+Section~\ref{sec:one} is self-contained and gives the explicit
+formula \eqref{eq:time-second} for $J''$ above the minimum when
+$a,b_0>0$.
+\end{remark}
 
 \section{Full rank and proofs of \texorpdfstring{Theorem~\ref{thm:spherical}
 and Corollary~\ref{cor:flat}}{the main results}}\label{sec:full}
@@ -921,7 +1020,7 @@ remove a cutoff at a time endpoint. More explicitly, use the
 regularized $F_\epsilon$ from Lemma~\ref{lem:planar} inside
 \eqref{eq:slacks}. Each regularized average is convex by the proof
 of that lemma and bounded above at every level by the ball estimate
-in \eqref{eq:ball}. These averages increase to \eqref{eq:slacks},
+in \eqref{eq:ball-bound}. These averages increase to \eqref{eq:slacks},
 proving finite convexity. Only this finite average is paired with
 the signed function $\eta''$ in \eqref{eq:pairing}. The pencil
 $G(t)$ is unchanged throughout.
@@ -945,7 +1044,10 @@ the kernel exactly, and \eqref{eq:variation} differentiates a smooth
 product at interior times without tracing any changing list of
 active faces. In Sections~\ref{sec:one} and~\ref{sec:planar} we
 differentiate moving boundaries only at regular levels above the
-minima. Continuity handles the minimum levels themselves.
+minima. For the regularized integrals, continuity extends convexity
+across each minimum. An extended-valued limit may jump there, so we
+first establish convexity for the regularized problems and then pass
+the convexity inequality through monotone convergence.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:flat}]
@@ -1013,9 +1115,16 @@ The metric matrix of the chart is
     =\varepsilon^2\left(\mathrm{Id}+
           \frac{\varepsilon^2xx^{\trans}}{1-\varepsilon^2|x|^2}\right).
 \]
-The factor in parentheses acts as the identity perpendicular to
-$x$ and multiplies the radial direction by
-$(1-\varepsilon^2|x|^2)^{-1}$. Thus the surface element is
+For $x\ne0$ the factor in parentheses acts as the identity perpendicular
+to $x$ and multiplies the radial direction by
+$(1-\varepsilon^2|x|^2)^{-1}$. At $x=0$ there is no radial direction
+and the metric matrix is simply $\varepsilon^2 I_d$. Thus throughout
+$|x|<\varepsilon^{-1}$, including the origin,
+\[
+ \det\bigl((Du_\varepsilon)^{\trans}Du_\varepsilon\bigr)
+     =\frac{\varepsilon^{2d}}{1-\varepsilon^2|x|^2}.
+\]
+The surface element is
 $\varepsilon^d(1-\varepsilon^2|x|^2)^{-1/2}\dd x$.
 The chord estimate and $d_{\sph^d}(u,v)=2\arcsin(|u-v|/2)$ give
 \[
@@ -1041,11 +1150,12 @@ Dominated convergence as $\delta\downarrow0$ proves both claims.
 
 \section{An independent proof on the two-sphere}\label{sec:two}
 
+This section gives a self-contained exposition of the spherical
+divided-difference proof on $\sph^2$ due to Wu and Peng~\cite{WP2026Curved}.
+It is independent of the lift in Sections~\ref{sec:lift}--\ref{sec:full}.
 In three ambient dimensions a unit projection of a uniform point
-on the sphere has a constant density. This gives a direct identity
-for the difference of the two endpoint expectations, bypassing
-the lift. We include the spherical argument of~\cite{WP2026Curved}
-in polynomial form.
+on the sphere has constant density. This gives a direct polynomial
+identity for the difference of the two endpoint expectations.
 
 \begin{proposition}[Spherical divided difference]\label{prop:two}
 Let $d=2$ and let $p,q$ be arbitrary finite tuples of unit vectors
@@ -1157,8 +1267,9 @@ exceeding the dimension of this lift.
 Begin in $\R^4=\R\oplus\R^3$ and let $e_1,e_2,e_3$ be the standard
 basis of the second factor. Use the constants
 \[
- h=\frac7{25},\qquad a=\frac{24}{25},\qquad H=\frac5{13},\qquad
- A_*=\frac{12}{13},\qquad u=\frac{(1,2,2)}3 .
+ \beta_0=\frac7{25},\quad \alpha_0=\frac{24}{25},\quad
+ \beta_1=\frac5{13},\quad \alpha_1=\frac{12}{13},\quad
+ u=\frac{(1,2,2)}3 .
 \]
 The nine labels are given by the following table, where the third
 row represents labels $3$ through $8$, one for each $j=1,2,3$ and
@@ -1171,8 +1282,8 @@ each choice of sign.
  \midrule
  1       &(1,0)         &(1,0)\\
  2       &(1,0)         &(-1,0)\\
- (j,\pm) &(a,h e_j)     &(0,\pm e_j)\\
- 9       &(A_*,-H u)    &(0,u)\\
+ (j,\pm) &(\alpha_0,\beta_0 e_j) &(0,\pm e_j)\\
+ 9       &(\alpha_1,-\beta_1 u)  &(0,u)\\
  \bottomrule
  \end{array}
 \end{equation}
@@ -1183,12 +1294,12 @@ Between distinct axial labels the final products are nonpositive
 and the initial products are positive. For their pairs with label
 $9$, the initial products are at least
 \[
-           aA_*-hH=\frac{253}{325}>\frac23 ,
+           \alpha_0\alpha_1-\beta_0\beta_1=\frac{253}{325}>\frac23 ,
 \]
 whereas the final products are at most $2/3$. This proves the Gram
 ordering. The stacked columns have rank eight. The first two span
 the two scalar axes, and in the transverse space the six vectors
-$(h e_j,\pm e_j)$ form a basis by taking sums and differences.
+$(\beta_0 e_j,\pm e_j)$ form a basis by taking sums and differences.
 
 For $k=d-3$ successive steps split label $9$, then its positive
 child, and so on. At each step append a zero coordinate to both
@@ -1230,7 +1341,7 @@ imposes $x_0+y_0=1/2$ and $x_0-y_0=0$, so $x_0=y_0=1/4$.
 The absolute inverse Jacobian in these two coordinates is $1/2$.
 Set
 \[
-                         \delta=\frac{1}{2^{14+k}(6+k)} .
+                         \delta=\delta_k=\frac{1}{2^{14+k}(6+k)} .
 \]
 Before splitting take $c_i=p_i^0/4-\delta$ for the seven remaining
 labels. At every split give both children $3/5$ of the parent's
@@ -1240,22 +1351,22 @@ Let $K$ be the transverse set cut out by the remaining weak
 inequalities at the two prescribed equalities. To bound it, start
 with the unsplit inequalities
 \[
-         hX_j\pm Y_j\ge-\delta,\qquad
-                         -H u\cdot X+u\cdot Y\ge-\delta .
+         \beta_0 X_j\pm Y_j\ge-\delta,\qquad
+                         -\beta_1 u\cdot X+u\cdot Y\ge-\delta .
 \]
-The axial inequalities imply $X_j\ge-\delta/h$ and
-$|Y_j|\le hX_j+\delta$. Since $\sum_j u_j=5/3$, we get
-$u\cdot Y\le h u\cdot X+(5/3)\delta$, whence
-$(H-h)u\cdot X\le(1+5/3)\delta$. Using $u_j\ge1/3$ and the
+The axial inequalities imply $X_j\ge-\delta/\beta_0$ and
+$|Y_j|\le\beta_0 X_j+\delta$. Since $\sum_j u_j=5/3$, we get
+$u\cdot Y\le\beta_0 u\cdot X+(5/3)\delta$, whence
+$(\beta_1-\beta_0)u\cdot X\le(1+5/3)\delta$. Using $u_j\ge1/3$ and the
 lower bounds on the other coordinates gives
 \[
- X_j\le3\left(\frac{1+5/3}{H-h}+\frac{5/3}{h}\right)\delta
+ X_j\le3\left(\frac{1+5/3}{\beta_1-\beta_0}+\frac{5/3}{\beta_0}\right)\delta
        <100\delta,\qquad |Y_j|\le29\delta .
 \]
 Each slack, the left side of a cut minus its threshold, is at
 most $120\delta$, since
 \[
-       1+(100H+29)\frac53<120,\qquad 1+100h+29<120.
+       1+(100\beta_1+29)\frac53<120,\qquad 1+100\beta_0+29<120.
 \]
 
 A split replaces a slack $s$ by $3s/5\pm4Z_{\rm new}/5$.
@@ -1310,14 +1421,20 @@ $(17/4)^2(1/4)=289/64$. Consequently
 
 \smallskip
 \noindent\emph{Return to smooth densities.}
-For nearby thresholds $c'$ define $W(s;c')$ by the same substitution
-as in \eqref{eq:sharp}, now fixing
+For every $c'\in\R^N$ set $x_0=(c'_1+c'_2)/2$ and
+$y_0=(c'_1-c'_2)/2$. With $n_i=(\bar p_i,\bar q_i,z_i)$ let
 \[
-             x_0=(c'_1+c'_2)/2,\qquad y_0=(c'_1-c'_2)/2
+ K(c')=\{w:n_i\cdot w\ge c'_i-p_i^0 x_0-q_i^0 y_0
+                   \text{ for all }i\ge3\}.
 \]
-and imposing the corresponding remaining cuts. Replace $1/(16\tau)$
-in $\mathcal F$ by $x_0^2/(1-t)+y_0^2/t$. Both scalars stay above
-$1/8$ on a neighborhood of $c$. Thus at all three levels a single
+Define the nonnegative, possibly infinite integral
+\[
+ W(s;c')=\frac12\int_{K(c')}\int_0^1\tau^{-2}
+  \ind_{\left\{\frac{x_0^2+|X|^2}{1-t}+
+               \frac{y_0^2+|Y|^2}{t}+|Z|^2<s\right\}}\dd t\dd w .
+\]
+It agrees with \eqref{eq:sharp} at $c'=c$. On a neighborhood of
+$c$ both scalars stay above $1/8$. Thus at all three levels a single
 compact time subinterval of $(0,1)$ contains the support, and
 $|w|\le\sqrt{s_2}$. Every remaining transverse normal is nonzero
 in \eqref{eq:centers} and stays nonzero after splitting. For fixed
@@ -1346,8 +1463,8 @@ Its transverse boundary remains null.
 
 \smallskip
 \noindent\emph{A negative test.}
-Put $a=s_1-s_0=s_2-s_1$. Convolve the tent
-$(a-|s-s_1|)_+$ with a smooth nonnegative probability density
+Put $\Delta=s_1-s_0=s_2-s_1=1/128$. Convolve the tent
+$(\Delta-|s-s_1|)_+$ with a smooth nonnegative probability density
 $\kappa_\epsilon$ supported in $(-\epsilon,\epsilon)$,
 $\epsilon<s_0$. The result $\eta_\epsilon$ is a nonnegative
 smooth test compactly supported in $(0,\infty)$. The jumps in
@@ -1379,24 +1496,50 @@ nonconvex pair.
 \section{Verification scope and open questions}\label{sec:scope}
 
 \paragraph{Verification scope.}
-The standalone Python script \texttt{verify.py} checks $193$
-polynomial or scalar identities by coefficient comparison and
-exact integer and rational arithmetic, and rejects $142$ semantic
-negative controls. The checks include the interpolation in
-\eqref{eq:factor}, the endpoint cancellations in
-\eqref{eq:time-first}--\eqref{eq:time-second} and
-\eqref{eq:chord-second}, the curvature and discriminant calculations
-in \eqref{eq:profile}--\eqref{eq:chord-sign}, the exponents in
-\eqref{eq:slacks} and the Wronskian underlying \eqref{eq:divided}.
-They also cover rational Gram reductions including singular cases,
-sample simplex determinants, finite Bernstein identities, the
-algebra of a split and the bounds in
-\eqref{eq:centers}--\eqref{eq:sharp}. The explicit split examples
-cover $3\le d\le11$ and the examples of rank $d+6$ cover
-$4\le d\le12$. The inner-level margin is $15/28672$ and the midpoint
-gap per half-volume $|K|/2$ is at least $157/192$ before smoothing.
-The text proves the differentiation, measurability, integration,
-limit passages and all-dimensional arguments analytically.
+The standalone script \texttt{verify.py} uses exact rational arithmetic
+and polynomial coefficient comparison. It checks the algebra of the
+shell variation and polar reduction, the interpolation in
+\eqref{eq:factor}, the moving-endpoint cancellations in
+\eqref{eq:time-second} and \eqref{eq:chord-second}, and the chord
+curvature and discriminant in \eqref{eq:profile-bounds}--\eqref{eq:chord-sign}.
+On $\sph^2$ it checks the area element, the Wronskian underlying
+\eqref{eq:divided}, divided-difference coefficients through total degree
+$20$ in the squared norms and Bernstein identities for degrees $1$ to
+$10$. It tests rational Gram reductions including singular examples.
+For the slack Jacobian in \eqref{eq:slacks} it checks rational matrices
+of orders $2$ through $14$ by elimination and independently through
+order $8$ by cofactor expansion.
+
+For each $3\le d\le11$ the script starts from the centers and thresholds
+of Proposition~\ref{prop:sharp}. It solves the two active equations,
+recovers the $d+4$ transverse cuts and checks strict feasibility at the
+origin and the inherited slack factors. The normals span $\R^{d+3}$
+and have a unique positive dependence normalized to sum one. Thus every
+recession direction is orthogonal to all the normals and hence zero.
+Omitting each cut in turn gives all $d+4$ vertices of the resulting
+simplex, with strict slack in the omitted cut. Among the $99$ vertices
+the largest squared norm occurs at $d=3$ and equals
+\[
+ L_*=\frac{42293233}{45615773908992}<\frac{1}{1024^2}.
+\]
+Since squared norm is convex, the vertex maximum in each dimension
+bounds the whole simplex. Using these maxima in the three time-window
+estimates gives the smallest certified inner margin
+\[
+ s_1-\frac9{35}-\frac{12}{5}L_*=
+ \frac{2537064451}{3801314492416}>\frac{15}{28672}.
+\]
+Using the uniform enclosure \eqref{eq:small} gives the margin
+$15/28672$ in every dimension. The midpoint gap per $|K|/2$ is at least $157/192$
+before smoothing. The rank-$d+6$ examples are checked for $4\le d\le12$.
+
+The script rejects $155$ distinct negative controls, including a
+reversal of a transverse threshold sign and the replacement of
+$\delta_k$ by $1/(2^k(6+k))$. At $k=2$ the script checks separately
+that this change violates the vertex bound and the inner time-window
+estimate. The proofs
+of differentiation under the integral, measurability, convergence
+and the assertions in arbitrary dimension are analytic.
 
 \paragraph{Open questions.}
 For $d\ge3$ the unrestricted spherical comparison remains open here
@@ -1409,7 +1552,14 @@ comparison for every nonnegative shell test?
 \paragraph{Author contributions and use of AI.}
 Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
 
+\clearpage
 \begin{thebibliography}{99}
+
+\bibitem{AR2021}
+J. Ansari and L. R\"uschendorf,
+\emph{Ordering results for elliptical distributions with applications to risk bounds},
+J. Multivariate Anal. \textbf{182} (2021), 104709,
+\href{https://doi.org/10.1016/j.jmva.2020.104709}{doi:10.1016/j.jmva.2020.104709}.
 
 \bibitem{ABPR2026}
 A. Arman, A. Bondarenko, A. Prymak, and D. Radchenko,
@@ -1471,7 +1621,8 @@ Arch. Math. \textbf{6} (1955), 382--390,
 \href{https://doi.org/10.1007/BF01900510}{doi:10.1007/BF01900510}.
 
 \bibitem{Poulsen1954}
-E. T. Poulsen, \emph{Problem 10}, Math. Scand. \textbf{2} (1954), 346.
+E. T. Poulsen, \emph{Problem 10}, Math. Scand. \textbf{2} (1954), 346,
+\href{https://geodesic.mathdoc.fr/item/MS2_1954__2_165557/}{Mathdoc}.
 
 \bibitem{WP2026Balls}
 P. Wu and Q. Peng,
@@ -1490,6 +1641,11 @@ P. Wu and Q. Peng,
 arbitrary-cardinality regimes for the Kneser--Poulsen conjecture},
 preprint (2026),
 \href{https://doi.org/10.5281/zenodo.25174050}{doi:10.5281/zenodo.25174050}.
+
+\bibitem{Yin2021}
+C. Yin, \emph{Stochastic orderings of multivariate elliptical distributions},
+J. Appl. Probab. \textbf{58} (2021), 551--568,
+\href{https://doi.org/10.1017/jpr.2020.104}{doi:10.1017/jpr.2020.104}.
 
 \end{thebibliography}
 

@@ -85,6 +85,22 @@ class Poly:
         return Poly({tuple(x for x in key if x != name): a
                      for key, a in self.terms.items() if key.count(name) == power})
 
+    def reduce_square(self, name, square):
+        """Reduce modulo name^2 - square, keeping at most one copy of name."""
+        result = Poly(0)
+        for key, a in self.terms.items():
+            pairs, odd = divmod(key.count(name), 2)
+            rest = tuple(x for x in key if x != name) + (name,) * odd
+            result += Poly({tuple(sorted(rest)): a}) * square ** pairs
+        return result
+
+    def cleared(self, name, num, den, degree):
+        """Substitute num over den and multiply by den^degree."""
+        require(all(key.count(name) <= degree for key in self.terms),
+                "Insufficient degree for clearing a denominator")
+        return sum(self.coefficient(name, i) * num ** i * den ** (degree - i)
+                   for i in range(degree + 1))
+
 
 def poly(x):
     return x if isinstance(x, Poly) else Poly(x)
@@ -120,10 +136,11 @@ class Audit:
             self.reject(why, compare, broken, why)
 
     def check(self, family, predicate, valid, *corruptions):
-        predicate(*valid)
+        result = predicate(*valid)
         self.families[family] = self.families.get(family, 0) + 1
         for reason, args in corruptions:
             self.reject(reason, predicate, *args)
+        return result
 
 
 def dot(x, y):
@@ -135,11 +152,15 @@ def gram(points):
     return [[dot(x, y) for y in points] for x in points]
 
 
-def elimination(matrix):
-    """Return rank and signed determinant (None for a rectangular matrix)."""
+def echelon(matrix, rhs=None):
+    """Eliminate the coefficient columns, carrying an optional right side."""
     rows = [[F(v) for v in row] for row in matrix]
     n, m = len(rows), len(rows[0])
     require(all(len(row) == m for row in rows), "Matrix must be rectangular")
+    if rhs is not None:
+        require(len(rhs) == n, "Right side has the wrong dimension")
+        for row, value in zip(rows, rhs):
+            row.append(F(value))
     rank, det = 0, 1
     for col in range(m):
         pivot = next((j for j in range(rank, n) if rows[j][col]), None)
@@ -158,8 +179,28 @@ def elimination(matrix):
         if rank == n:
             break
     if n != m:
-        return rank, None
-    return rank, det if rank == n else 0
+        det = None
+    elif rank < n:
+        det = 0
+    return rows, rank, det
+
+
+def elimination(matrix):
+    """Return rank and signed determinant (None for a rectangular matrix)."""
+    return echelon(matrix)[1:]
+
+
+def solve(matrix, rhs):
+    """Solve a nonsingular square system and check the original equations."""
+    rows, rank, det = echelon(matrix, rhs)
+    require(det and rank == len(rhs), "Linear system lacks a unique solution")
+    result = [0] * rank
+    for i in reversed(range(rank)):
+        row = rows[i]
+        result[i] = F(row[-1] - dot(row[i + 1:-1], result[i + 1:]), row[i])
+    require(all(dot(row, result) == value for row, value in zip(matrix, rhs)),
+            "A computed solution fails an original equation")
+    return tuple(result), det
 
 
 def unit(n, i):
@@ -204,6 +245,27 @@ def pencil_dimensions(b, n, r, ra, rb, zeros, ones):
     require(zeros + ones <= r, "The two pure blocks overlap")
 
 
+def polar_descent(audit):
+    r, c, s, u, fp = variables("r c s u fp")
+    x, y = r * c, r * s
+    turn = {"c": -s, "s": c}
+    jac = (x.d("r") * y.flow(turn) - y.d("r") * x.flow(turn)).reduce_square("c", 1 - s ** 2)
+    audit.equation("Oriented polar Jacobian", jac, r,
+                   ("a Cartesian area element on a ray", 1),
+                   ("reversing the angular orientation", -r))
+    arg = (u + x ** 2 + y ** 2).reduce_square("c", 1 - s ** 2)
+    audit.equation("Polar radial derivative", -2 * jac * fp * arg.d("u"), -fp * arg.d("r"),
+                   ("a missing angular factor of two", -jac * fp * arg.d("u")))
+    # Divide by pi and integrate the angular variable. For 0 <= u <= 1
+    # the polynomial test vanishes at r^2 = 1-u. Integrate each odd power.
+    for m in range(3, 9):
+        density = -2 * jac * ((1 - arg) ** m).d("u")
+        require(all(key.count("r") % 2 for key in density.terms), "Unexpected even radial term")
+        mass = sum(F(1, 2 * j) * density.coefficient("r", 2 * j - 1) * (1 - u) ** j
+                   for j in range(1, m + 1))
+        require(mass == (1 - u) ** m, "Polar descent lost the moving lower level")
+
+
 def shell_and_rank(audit):
     eq = audit.equation
     t, theta, x, y, u, v = variables("t theta x y u v")
@@ -226,6 +288,7 @@ def shell_and_rank(audit):
        2 * z * u, ("a half-sized directional derivative", z * u))
     eq("Normal polar substitution", (z ** 2 + r ** 2).d("r"), 2 * r,
        ("a three-dimensional area density", 2 * r ** 2))
+    polar_descent(audit)
     eq("Product rule for the smoothed test", (h * g).flow({"h": hp * u, "g": gp * v}),
        hp * u * g + gp * v * h, ("losing a differentiated CDF", hp * u * g))
     eq("Four-normal integration by parts", (r * hp - h).flow({"r": 1, "hp": gp, "h": hp}),
@@ -356,7 +419,7 @@ def interval_certificates(audit):
        ("interchanging the root orientation", -L * T))
     num = (L * tau(t) * ell(l) * ell(u) - (u - t) * tau(l) * ell(t) * ell(u)
            - (t - l) * tau(u) * ell(t) * ell(l))
-    eq("Three-denominator identity in (5)", num, L * T * a * b,
+    eq("Three-denominator interpolation", num, L * T * a * b,
        ("dropping the final endpoint value", L * T * a),
        ("squaring the initial value instead of taking the product", L * T * a ** 2),
        ("linear rather than quadratic curvature", L * (u - t) * a * b))
@@ -411,12 +474,12 @@ def interval_certificates(audit):
     eq("Transport derivative after clearing twice T to the three halves",
        2 * T * tp.d("t") - tp ** 2, -L ** 2,
        ("reversing the singular derivative", L ** 2))
-    # The sum of derivatives in (6), after multiplication by 2 L^2 T^(3/2).
+    # Sum of the transport derivatives after multiplication by 2 L^2 T^(3/2).
     combined = -L ** 2 * f - 2 * T * (tp.d("t") * f + tp * fp) + tp ** 2 * f
     eq("Singular endpoint cancellation", combined, -2 * T * tp * fp,
        ("leaving the nonintegrable term", -2 * T * tp * fp - L ** 2 * f),
        ("forgetting transport of the differentiated weight", 0))
-    eq("Integration by parts for (7)", (2 * z * fp).flow({"z": tp, "fp": 2 * z * fpp}),
+    eq("Time integration by parts", (2 * z * fp).flow({"z": tp, "fp": 2 * z * fpp}),
        2 * tp * fp + 4 * z ** 2 * fpp,
        ("dropping the derivative of the square root", 4 * z ** 2 * fpp))
     # d(log f), with Z = ell' / ell and Y = D' / D.
@@ -436,7 +499,7 @@ def interval_certificates(audit):
 
 def weight_parameters(m, k):
     require(isinstance(m, int) and m >= 4, "Chord weight lacks the prescribed fourth power")
-    require(k >= 0, "Mixed block size is negative")
+    require(isinstance(k, int) and k >= 0, "Mixed block size must be a nonnegative integer")
     require(2 * m >= 8 + k, "Cauchy bound fails for the proposed weight")
 
 
@@ -444,6 +507,30 @@ def diagonal_parameters(alpha, beta):
     require(alpha >= 0, "An affine denominator is negative at zero")
     require(beta >= 0, "An affine denominator is negative at one")
     require(alpha + beta > 0, "An affine denominator vanishes identically")
+
+
+def cofactor_det(matrix):
+    """Direct expansion down the last column, skipping zero entries."""
+    n = len(matrix)
+    if n == 1:
+        return matrix[0][0]
+    return sum((-1) ** (i + n - 1) * row[-1] *
+               cofactor_det([r[:-1] for j, r in enumerate(matrix) if j != i])
+               for i, row in enumerate(matrix) if row[-1])
+
+
+def slack_jacobian(mat, rho):
+    n = len(mat)
+    det = elimination(mat)[1]
+    if n <= 8:
+        require(cofactor_det(mat) == det, "Cofactor and elimination determinants disagree")
+    # Add all other rows to the last, then expand along that row.
+    last = [sum(column) for column in zip(*mat)]
+    require(last[0] == 1, "The slack proportions do not sum to one")
+    require(not any(last[1:]), "A slack derivative changes the total radius")
+    minor = [row[1:] for row in mat[:-1]]
+    require(elimination(minor)[1] == (-1) ** (n - 1) * det == rho ** (n - 1),
+            "The oriented slack determinant has the wrong sign or scale")
 
 
 def jacobians(audit):
@@ -463,17 +550,19 @@ def jacobians(audit):
        ("an inverse first power instead of an inverse square", s * x ** 2))
     eq("Free coordinate interval length squared", (r - (-r)) ** 2, 4 * r ** 2,
        ("a one-sided fiber", r ** 2))
-    eq("Radial slack determinant recurrence", r ** 2 * r, r ** 3)
     for n in range(2, 15):
         alpha = [F(2 * (j + 1), n * (n + 1)) for j in range(n)]
-        require(sum(alpha) == 1, "Unnormalized simplex")
-        rho = F(3, 7)
+        rho = F(n + 1, n + 5)
         mat = [[alpha[i]] + [rho * (int(i == j) - int(i == n - 1))
                              for j in range(n - 1)] for i in range(n)]
-        det = elimination(mat)[1]
-        require(det == (-rho) ** (n - 1), "Radial simplex determinant")
-        require([sum(row[j] for row in mat) for j in range(n)] == [1] + [0] * (n - 1),
-                "Simplex row sum failed")
+        audit.check("slack_jacobians", slack_jacobian, (mat, rho))
+        if n == 5:
+            audit.reject("The slack proportions do not sum to one", slack_jacobian,
+                         mat[:-1] + [[0] + mat[-1][1:]], rho)
+            audit.reject("A slack derivative changes the total radius", slack_jacobian,
+                         mat[:-1] + [mat[-1][:-1] + [0]], rho)
+            audit.reject("The oriented slack determinant has the wrong sign or scale",
+                         slack_jacobian, [[row[0], 2 * row[1]] + row[2:] for row in mat], rho)
     audit.check("affine_denominators", diagonal_parameters, (0, 1),
                 ("An affine denominator is negative at zero", (-1, 2)),
                 ("An affine denominator is negative at one", (2, -1)),
@@ -482,10 +571,49 @@ def jacobians(audit):
         audit.check("affine_denominators", diagonal_parameters, pair)
     audit.check("weight_exponents", weight_parameters, (5, 2),
                 ("Chord weight lacks the prescribed fourth power", (3, 0)),
-                ("Mixed block size is negative", (5, -1)),
+                ("Mixed block size must be a nonnegative integer", (5, -1)),
                 ("Cauchy bound fails for the proposed weight", (5, 3)))
     for d in range(3, 101):
         audit.check("weight_exponents", weight_parameters, (d + 2, d - 3))
+
+
+def moving_root(audit, x, Q, V, spatial):
+    """Differentiate the implicit equation and the integral at one endpoint."""
+    s, B, Bp, Bpp, h, hp, dx, ddx = variables("s B Bp Bpp h hp dx ddx")
+    # B is tau along the chord. dx and ddx stand for the first two
+    # derivatives of the moving root with respect to the level increment.
+    rates = dict(spatial, B=Bp, Bp=Bpp, h=hp)
+    along = {name: value * dx for name, value in rates.items()}
+    along.update(s=1, dx=ddx)
+    first = (Q + s * B).flow(along)
+    second = first.flow(along)
+    num, den = first.coefficient("dx", 0), -first.coefficient("dx", 1)
+    audit.equation("Implicit root velocity", first.cleared("dx", B, x * V - s * Bp, 1), 0,
+                   ("freezing the time factor", first.cleared("dx", B, x * V, 1)))
+    # dx = num over den. Solve the differentiated equation for ddx,
+    # whose denominator is den^3 after the substitution for dx.
+    require(second.coefficient("ddx", 1) == -den, "Implicit acceleration coefficient")
+    acceleration = second.at("ddx", 0).cleared("dx", num, den, 2)
+    curvature = s * Bpp - V - x * V.flow(spatial)
+    audit.equation("Implicit root acceleration", acceleration,
+                   curvature * B ** 2 + 2 * Bp * B * den,
+                   ("missing a mixed derivative", curvature * B ** 2 + Bp * B * den))
+
+    # The orientation of the integration limit times |x| equals x at
+    # either end. Differentiate x h dx over B^2 before substituting.
+    top, bottom = x * h * dx, B ** 2
+    audit.equation("First endpoint contribution", top.cleared("dx", num, den, 1) * B,
+                   x * h * bottom, ("losing the lower limit sign", -x * h * bottom))
+    derivative = top.flow(along) * bottom - top * bottom.flow(along)
+    # Clear B^4 den^3. At s=0 this is B^4 (xV)^3.
+    coefficient = derivative.coefficient("ddx", 1)
+    rest = derivative.at("ddx", 0).cleared("dx", num, den, 2)
+    result = (coefficient * acceleration + rest * den).at("s", 0)
+    target = x ** 2 * B ** 4 * (hp * V - h * V.flow(spatial))
+    audit.equation("Second endpoint contribution", result, target,
+                   ("omitting root acceleration", (rest * den).at("s", 0)),
+                   ("freezing the radial area factor",
+                    result - (h * bottom * num ** 2 * den).at("s", 0)))
 
 
 def chord_certificates(audit):
@@ -531,44 +659,35 @@ def chord_certificates(audit):
        ("a missing product term", 3 * gpp + x * gppp))
     eq("Tangent bound on the ratio", 3 * g - V, g - x * gp,
        ("using the opposite tangent", g + x * gp))
-    h, hp, hpp, B, Bp, v, vp, s = variables("h hp hpp B Bp v vp s")
-    # Shape derivative of Q+sB, times x V - s B'.
-    speed_den = x * v - s * Bp
-    eq("Root equation under level displacement", (-x * v + s * Bp) * B + B * speed_den, 0,
-       ("freezing the derivative of the time factor", -x * v * B + B * speed_den))
-    eq("Polar Jacobian cancellation", x * h * B * B, h * B ** 2 * x,
-       ("using a Cartesian area element on a ray", h * B ** 2))
-    # At s = 0 multiply d/ds [h / (B(V - s B'/x))] by x B V^3.
-    numerator = hp * B * v - h * Bp * v - h * B * vp + h * Bp * v
-    eq("Cancellation of the two tau derivatives", numerator, B * (hp * v - h * vp),
-       ("omitting explicit level dependence", B * (hp * v - h * vp) - h * Bp * v),
-       ("the opposite lower-root orientation", -B * (hp * v - h * vp)))
+    moving_root(audit, x, z - x ** 2 * g, V, deriv)
+    h, hp, hpp, v = variables("h hp hpp v")
     length, root = variables("length root")
     for sign in (-1, 1):
         eq("Endpoint square-root substitution for sign %d" % sign,
            (x ** 2 * g).at("x", sign * length).at("g", root ** 2), (length * root) ** 2)
     eq("Difference of chord endpoint contributions", (x * g).at("x", -length).at("g", root),
        -length * root, ("losing the negative endpoint sign", length * root))
-    G, D, T, U, beta, R = variables("G D T U beta R")
-    K = hp - h * D
-    normalized = K.flow({"hp": hpp, "h": hp, "D": -T - D ** 2}) + (F(1, 2) * G - 2 * D) * K
-    linear = F(1, 2) * G - 3 * D
-    constant = 3 * D ** 2 - F(1, 2) * G * D + T
-    eq("Derivative of the chord function in (12)", normalized, hpp + linear * hp + constant * h,
-       ("a missing derivative of V inverse squared", hpp + (linear + 2 * D) * hp + constant * h),
+    G, DV, T, U, beta = variables("G DV T U beta")
+    K = hp - h * DV
+    normalized = K.flow({"hp": hpp, "h": hp, "DV": -T - DV ** 2}) + (F(1, 2) * G - 2 * DV) * K
+    linear = F(1, 2) * G - 3 * DV
+    constant = 3 * DV ** 2 - F(1, 2) * G * DV + T
+    eq("Derivative of the chord function", normalized, hpp + linear * hp + constant * h,
+       ("a missing derivative of V inverse squared", hpp + (linear + 2 * DV) * hp + constant * h),
        ("substitution of positive V curvature", hpp + linear * hp + (constant - 2 * T) * h))
     disc = 3 * constant - linear ** 2
     eq("Negative discriminant of the weight quadratic", disc,
-       3 * T + F(3, 2) * G * D - F(1, 4) * G ** 2,
+       3 * T + F(3, 2) * G * DV - F(1, 4) * G ** 2,
        ("a lost mixed term", 3 * T - F(1, 4) * G ** 2),
-       ("the opposite sign on the square of G", 3 * T + F(3, 2) * G * D + F(1, 4) * G ** 2))
+       ("the opposite sign on the square of G", 3 * T + F(3, 2) * G * DV + F(1, 4) * G ** 2))
     eq("Completion of the weight square",
        3 * (F(3, 4) * hp ** 2 + linear * hp * h + constant * h ** 2),
        (F(3, 2) * hp + linear * h) ** 2 + disc * h ** 2)
-    # Substitute R D = 3G - xU and R T = U + residual >= U.
+    # Substitute R DV = 3G - xU and R T = U + residual >= U.
     residual, margin = variables("residual margin")
     bound = ((3 - F(3, 2) * beta) * U + (4 - F(1, 4) * beta) * G ** 2)
-    scaled = 3 * (U + residual) + F(3, 2) * G * (3 * G - x * U) - F(1, 4) * (2 + x * G) * G ** 2
+    scaled = (disc.d("T") * (U + residual) + disc.d("DV") * (3 * G - x * U)
+              + disc.at("T", 0).at("DV", 0) * (2 + x * G))
     eq("Discriminant after multiplication by R", scaled, bound.at("beta", x * G) + 3 * residual,
        ("a wrong coefficient of negative g curvature",
         bound.at("beta", x * G) - x * G * U + 3 * residual))
@@ -628,12 +747,30 @@ def bernstein(n, k, x):
     return comb(n, k) * x ** k * (1 - x) ** (n - k)
 
 
+def height_longitude(audit):
+    z, c, s, r = variables("z c s r")
+    point = (r * c, r * s, z)
+    # r is the latitude radius. Apply r times the height derivative
+    # to avoid division at the poles, and use the angular rotation field.
+    height = tuple(x.flow({"z": r, "r": -z}) for x in point)
+    angular = tuple(x.flow({"c": -s, "s": c}) for x in point)
+    def reduce_chart(value):
+        return value.reduce_square("c", 1 - s ** 2).reduce_square("r", 1 - z ** 2)
+    zz, tt, zt = dot(height, height), dot(angular, angular), dot(height, angular)
+    audit.equation("Scaled height tangent norm squared", reduce_chart(zz), 1,
+                   ("fixing the latitude radius", reduce_chart(r ** 2)))
+    audit.equation("Longitude tangent norm squared", reduce_chart(tt), 1 - z ** 2,
+                   ("unit speed on every parallel", 1))
+    audit.equation("Height and longitude orthogonality", reduce_chart(zt), 0)
+    audit.equation("Spherical area from the tangent Gram determinant",
+                   reduce_chart(zz * tt - zt ** 2), 1 - z ** 2,
+                   ("dropping the vertical component", reduce_chart((zz - r ** 2) * tt - zt ** 2)))
+
+
 def two_sphere(audit):
     eq = audit.equation
-    z, a, ap, b, bp, u, v, x, y, s = variables("z a ap b bp u v x y s")
-    eq("Archimedes area element after clearing one minus height squared",
-       (z ** 2 + 1 - z ** 2) * (1 - z ** 2), 1 - z ** 2,
-       ("treating the latitude radius as fixed", 1))
+    a, ap, b, bp, u, v, x, y, s = variables("a ap b bp u v x y s")
+    height_longitude(audit)
     wronskian = ap * b - a * bp
     eq("Spherical Wronskian derivative",
        wronskian.flow({"a": ap, "ap": u ** 2 * a, "b": bp, "bp": v ** 2 * b}),
@@ -687,16 +824,16 @@ def two_sphere(audit):
 
 
 def base_centers():
-    h, H = F(7, 25), F(5, 13)
-    a, big = F(24, 25), F(12, 13)
+    beta0, beta1 = F(7, 25), F(5, 13)
+    alpha0, alpha1 = F(24, 25), F(12, 13)
     u = (F(1, 3), F(2, 3), F(2, 3))
     p = [unit(4, 0), unit(4, 0)]
     q = [unit(4, 0), times(-1, unit(4, 0))]
     for j in range(3):
         for sign in (1, -1):
-            p.append((a,) + times(h, unit(3, j)))
+            p.append((alpha0,) + times(beta0, unit(3, j)))
             q.append((0,) + times(sign, unit(3, j)))
-    p.append((big,) + times(-H, u))
+    p.append((alpha1,) + times(-beta1, u))
     q.append((0,) + u)
     return p, q
 
@@ -709,9 +846,11 @@ def split(points):
     return new
 
 
-def witness(k):
+def witness(k, *, enlarged=False):
     p, q = base_centers()
     delta = F(1, 2 ** (14 + k) * (6 + k))
+    if enlarged:
+        delta = F(1, 2 ** k * (6 + k))
     cuts = [F(1, 2), F(0)] + [F(x[0], 4) - delta for x in p[2:]]
     for _ in range(k):
         p, q = split(p), split(q)
@@ -721,46 +860,109 @@ def witness(k):
 
 def ridge_data(p, q, cuts):
     require(len(cuts) == len(p) == len(q), "A transverse cut was deleted")
+    d = len(p[0]) - 1
+    require(d >= 3 and len(cuts) == d + 6 and all(len(x) == d + 1 for x in p + q),
+            "Wrong dimension or number of split labels")
     require(all(-1 < c < 1 for c in cuts), "A proposed witness cap is outside the strict threshold range")
     require(dot(p[0], p[1]) - dot(q[0], q[1]) == 2, "The active pair lost its strict Gram drop")
     require(all(x[4:] == y[4:] for x, y in zip(p, q)), "The two split coordinates are no longer common")
-    require(cuts[0] + cuts[1] == F(1, 2), "The active initial scalar differs from one quarter")
-    require(cuts[0] - cuts[1] == F(1, 2), "The active final scalar differs from one quarter")
-    normals = [x[1:4] + y[1:4] + x[4:] for x, y in zip(p[2:], q[2:])]
+    # Split each linear form into the coefficients of (x0,y0) and of (X,Y,Z).
+    scalar = [(x[0], y[0]) for x, y in zip(p, q)]
+    transverse = [x[1:4] + y[1:4] + x[4:] for x, y in zip(p, q)]
+    require(not any(transverse[0] + transverse[1]), "Active forms depend on transverse variables")
+    fixed, det = solve(scalar[:2], cuts[:2])
+    require(abs(det) == 2, "Wrong active determinant magnitude")
+    require(fixed[0] == F(1, 4), "The active initial scalar differs from one quarter")
+    require(fixed[1] == F(1, 4), "The active final scalar differs from one quarter")
+    normals = transverse[2:]
+    offsets = [c - dot(row, fixed) for c, row in zip(cuts[2:], scalar[2:])]
     require(all(dot(n, n) > 0 for n in normals), "A transverse normal vanished")
-    require(elimination(normals)[0] == len(p) - 3, "The transverse cuts lost a spanning direction")
-    require(all(F(x[0] + y[0], 4) > c for x, y, c in zip(p[2:], q[2:], cuts[2:])),
-            "The origin is not strictly inside the transverse polytope")
+    require(elimination(normals)[0] == d + 3, "The transverse cuts lost a spanning direction")
+    require(max(offsets) < 0, "The origin is not strictly inside the transverse polytope")
+    return fixed, normals, offsets
 
 
-def transverse_limits(h, big_h, u, x_cap, y_cap, slack_cap, power):
-    require(h > 0 and big_h > h, "The last cut fails to bound the weighted transverse sum")
+def simplex_vertices(normals, offsets):
+    """Certify boundedness and enumerate the intersections omitting one cut."""
+    count = len(normals)
+    dual = list(zip(*normals))
+    require(len(dual) == count - 1 == len(offsets) - 1, "Wrong simplex cut count")
+    # The last equation fixes the scale of the one-dimensional kernel.
+    weights, _ = solve(dual + [[1] * count], [0] * (count - 1) + [1])
+    require(min(weights) > 0, "The normal dependence is not strictly positive")
+    # A recession direction has nonnegative products with all normals.
+    # Their positive weighted sum is zero, so full rank forces it to vanish.
+    vertices = []
+    for i in range(count):
+        vertex, _ = solve(normals[:i] + normals[i + 1:], offsets[:i] + offsets[i + 1:])
+        require(dot(normals[i], vertex) > offsets[i], "The omitted cut lacks strict slack")
+        vertices.append(vertex)
+    require(len(set(vertices)) == count, "Two simplex vertices coincide")
+    return vertices
+
+
+def witness_geometry(p, q, cuts):
+    fixed, normals, offsets = ridge_data(p, q, cuts)
+    k = len(p[0]) - 4
+    delta = -offsets[0]
+    require(all(b == -delta for b in offsets[:6]), "Inconsistent axial threshold offsets")
+    # The successive negative children have depths 1,...,k. The surviving
+    # positive child has depth k, including depth zero before any split.
+    for i, depth in enumerate(list(range(1, k + 1)) + [k], start=8):
+        factor = F(3, 5) ** depth
+        require(-offsets[i - 2] == factor * delta, "A split slack lost its inherited factor")
+        require(cuts[i] == factor * (F(3, 13) - delta), "A child threshold has the wrong scale")
+    vertices = simplex_vertices(normals, offsets)
+    return fixed, delta, vertices
+
+
+LEVELS = (F(1, 4), F(33, 128), F(17, 64))
+WINDOWS = (F(1, 12), F(1, 8))
+
+
+def verify_witness(p, q, cuts):
+    fixed, delta, vertices = witness_geometry(p, q, cuts)
+    k = len(p[0]) - 4
+    # Convexity of squared norm on a simplex reduces its maximum to the vertices.
+    radius_sq = max(dot(w, w) for w in vertices)
+    require(radius_sq < F(1, 128 ** 2), "A witness vertex exceeds the transverse radius bound")
+    margin, gap = time_bounds(*LEVELS, *WINDOWS, radius_sq, fixed[0] ** 2)
+    # Check the general enclosure independently using the observed slack.
+    bound = 120 * 2 ** k * delta
+    require((6 + k) * bound == F(120, 2 ** 14), "The witness has the wrong absolute slack scale")
+    require(all(max(map(abs, w)) <= bound for w in vertices), "A vertex violates the coordinate bound")
+    return len(vertices), radius_sq, margin, gap
+
+
+def transverse_limits(beta0, beta1, u, x_cap, y_cap, slack_cap, power):
+    require(beta1 > beta0 > 0, "The last cut fails to bound the weighted transverse sum")
     require(min(u) >= F(1, 3) and sum(u) == F(5, 3),
             "The positive coordinate bound for the transverse direction fails")
-    upper = F(1, min(u)) * (F(1 + sum(u), big_h - h) + F(sum(u), h))
-    require(F(1, h) < x_cap and upper < x_cap, "The X enclosure is too narrow")
-    require(1 + h * x_cap <= y_cap, "The Y enclosure is too narrow")
-    require(1 + h * x_cap + y_cap < slack_cap, "An axial slack exceeds its enclosure")
-    require(1 + (big_h * x_cap + y_cap) * sum(u) < slack_cap,
+    upper = F(1, min(u)) * (F(1 + sum(u), beta1 - beta0) + F(sum(u), beta0))
+    require(F(1, beta0) < x_cap and upper < x_cap, "The X enclosure is too narrow")
+    require(1 + beta0 * x_cap <= y_cap, "The Y enclosure is too narrow")
+    require(1 + beta0 * x_cap + y_cap < slack_cap, "An axial slack exceeds its enclosure")
+    require(1 + (beta1 * x_cap + y_cap) * sum(u) < slack_cap,
             "The final oblique slack exceeds its enclosure")
     require(F(slack_cap, 2 ** power) < F(1, 128), "Scaling fails the uniform transverse norm bound")
 
 
-def time_bounds(s0, s1, s2, inner, outer, radius):
+def time_bounds(s0, s1, s2, inner, outer, radius_sq, pole=F(1, 16)):
     require(0 < s0 < s1 < s2, "The three levels are out of order")
     require(2 * s1 == s0 + s2, "The tested squared radii do not form a midpoint triple")
-    require(s0 <= F(1, 4), "The purported zero level has positive time support")
+    require(s0 <= 4 * pole, "The purported zero level has positive time support")
     require(0 < inner < outer < F(1, 2), "The certified windows leave the open time strip")
-    require(radius > 0, "The transverse comparison needs a positive radius bound")
+    require(radius_sq > 0, "The transverse comparison needs a positive radius bound")
     lower_time = F(1, 2) - inner
     lower_tau = tau(lower_time)
-    require(F(1, 16 * lower_tau) + F(radius ** 2, lower_time) < s1,
-            "The inner time window is not contained in the middle sublevel")
-    required = F(1, 16 * s2)
+    margin = s1 - F(pole, lower_tau) - F(radius_sq, lower_time)
+    require(margin > 0, "The inner time window is not contained in the middle sublevel")
+    required = F(pole, s2)
     require(F(1, 4) - required < outer ** 2,
             "The upper sublevel can extend past the proposed outer window")
-    require(2 * 16 * 2 * inner > F(2 * outer, required ** 2),
-            "The time bounds do not certify a strict midpoint defect")
+    gap = 2 * 16 * 2 * inner - F(2 * outer, required ** 2)
+    require(gap > 0, "The time bounds do not certify a strict midpoint defect")
+    return margin, gap
 
 
 def changed(items, index, val):
@@ -770,13 +972,16 @@ def changed(items, index, val):
 def obstruction(audit):
     eq = audit.equation
     p, q, cuts = witness(0)
-    audit.check("expansions", expansion, (p, q, 8))
     eq("Base transverse rank", abs(elimination([x[1:] + y[1:]
         for x, y in zip(p[2:8], q[2:8])])[1]), (2 * F(7, 25)) ** 3,
         ("dependent axial signs", 0))
     require(F(24, 25) * F(12, 13) - F(7, 25) * F(5, 13) == F(253, 325) > F(2, 3),
             "Axial versus oblique Gram separation")
-    audit.check("ridges", ridge_data, (p, q, cuts),
+    # Reflect the first transverse threshold about its value at w=0.
+    reflected = 2 * F(p[2][0] + q[2][0], 4) - cuts[2]
+    reversed_oblique = (p[-1][0],) + times(-1, p[-1][1:])
+    verified = {}
+    verified[len(p[0]) - 1] = audit.check("ridges", verify_witness, (p, q, cuts),
                 ("A transverse cut was deleted", (p, q, cuts[:-1])),
                 ("A proposed witness cap is outside the strict threshold range",
                  (p, q, changed(cuts, 2, F(-5, 4)))),
@@ -788,31 +993,52 @@ def obstruction(audit):
                 ("The transverse cuts lost a spanning direction",
                  (changed(changed(p, 2, p[4]), 3, p[5]), changed(changed(q, 2, q[4]), 3, q[5]), cuts)),
                 ("The origin is not strictly inside the transverse polytope",
-                 (p, q, changed(cuts, 2, F(6, 25)))))
+                 (p, q, changed(cuts, 2, reflected))),
+                ("Inconsistent axial threshold offsets", (p, q, changed(cuts, 2, -cuts[2]))),
+                ("The normal dependence is not strictly positive", (p[:-1] + [reversed_oblique], q, cuts)))
+    audit.check("expansions", expansion, (p, q, 8))
+    tighter = cuts[:2] + [F(c + F(x[0], 4), 2) for c, x in zip(cuts[2:], p[2:])]
+    audit.reject("The witness has the wrong absolute slack scale", verify_witness, p, q, tighter)
     for k in range(1, 9):
         p, q, cuts = witness(k)
         audit.check("expansions", expansion, (p, q, k + 8))
-        audit.check("ridges", ridge_data, (p, q, cuts))
-        require(len(p) == 9 + k and all(len(x) == 4 + k for x in p), "Split dimension count")
+        d = len(p[0]) - 1
+        require(d == k + 3, "Split dimension count")
+        verified[d] = audit.check("ridges", verify_witness, (p, q, cuts))
+        initial, final = dot(*p[-2:]), dot(*q[-2:])
+        require(initial == final == F(-7, 25), "Sibling products disagree with the unit parents")
         if k == 1:
             other = q[-1][:-1] + (-q[-1][-1],)
-            audit.reject("The two split coordinates are no longer common", ridge_data,
+            eq("Sibling Gram drop", initial - final, 0,
+               ("using the same sign in one final coordinate", initial - dot(q[-2], other)))
+            audit.reject("The two split coordinates are no longer common", verify_witness,
                          p, changed(q, len(q) - 1, other), cuts)
+            audit.reject("A split slack lost its inherited factor", verify_witness,
+                         p, q, cuts[:-1] + [F(4, 5) * cuts[-1]])
+
+    # Remove the factor 2^14 in the generator itself. Test both failed
+    # conclusions independently on the same enlarged simplex.
+    enlarged = witness(2, enlarged=True)
+    audit.reject("A witness vertex exceeds the transverse radius bound", verify_witness, *enlarged)
+    fixed, _, bad_vertices = witness_geometry(*enlarged)
+    bad_radius_sq = max(dot(w, w) for w in bad_vertices)
+    audit.reject("The inner time window is not contained in the middle sublevel", time_bounds,
+                 *LEVELS, *WINDOWS, bad_radius_sq, fixed[0] ** 2)
+
+    overflow = []
     for b in range(5, 14):
         p, q = basis_expansion(b, 5)
         audit.check("expansions", expansion, (p, q, b + 5))
         cols = [x + y for x, y in zip(p, q)]
         require(gram(cols) == [list(times(2, unit(b + 5, i))) for i in range(b + 5)],
                 "Overflow example does not have orthogonal stacked columns")
-    x, y, z, s, t, j, m, h, H, U = variables("x y z s t j m h H U")
+        overflow.append(len(p[0]) - 1)
+    x, y, z, s, t, beta0, beta1, U = variables("x y z s t beta0 beta1 U")
     left, right = F(3, 5), F(4, 5)
     eq("Split preserves the unit norm", left ** 2 + right ** 2, 1,
        ("equal short components", 2 * left ** 2))
     eq("Gram drop with an unsplit neighbor", left * x - left * y, left * (x - y),
        ("squaring the single-label scaling", left ** 2 * (x - y)))
-    eq("Siblings have equal endpoint products",
-       (left ** 2 - right ** 2) - (left ** 2 - right ** 2), 0,
-       ("using the same sign in one final coordinate", -2 * right ** 2))
     plus, minus = left * s + right * z, left * s - right * z
     eq("Recovery of the old slack", plus + minus, 2 * left * s,
        ("making both split constraints point upwards", 2 * plus))
@@ -821,8 +1047,8 @@ def obstruction(audit):
     require(F(left, right) == F(3, 4) and 2 * left == F(6, 5) < 2,
             "The split cannot use the doubled enclosure")
     eq("Weighted axial inequalities imply the oblique bound",
-       (s - H * x + y) + (h * x + U * s - y), (1 + U) * s - (H - h) * x,
-       ("using the opposite oblique normal", (1 + U) * s + (H - h) * x))
+       (s - beta1 * x + y) + (beta0 * x + U * s - y), (1 + U) * s - (beta1 - beta0) * x,
+       ("using the opposite oblique normal", (1 + U) * s + (beta1 - beta0) * x))
     limits = (F(7, 25), F(5, 13), (F(1, 3), F(2, 3), F(2, 3)), 100, 29, 120, 14)
     audit.check("enclosures", transverse_limits, limits,
                 ("The last cut fails to bound the weighted transverse sum", (limits[0], limits[0]) + limits[2:]),
@@ -833,10 +1059,6 @@ def obstruction(audit):
                 ("An axial slack exceeds its enclosure", limits[:5] + (57, 14)),
                 ("The final oblique slack exceeds its enclosure", limits[:5] + (110, 14)),
                 ("Scaling fails the uniform transverse norm bound", limits[:-1] + (13,)))
-    eq("Transverse norm induction after clearing the denominator",
-       2 ** 14 * (j + 6) * 120 * m, 120 * (2 ** 14 * m) * (6 + j),
-       ("forgetting the three Y coordinates", 120 * (2 ** 14 * m) * (3 + j)))
-    require(F(120, 2 ** 14) < F(1, 128), "Uniform norm comparison")
     det = elimination([[1, 1], [1, -1]])[1]
     eq("Active cut inverse determinant", F(1, abs(det)), F(1, 2),
        ("using the determinant instead of its reciprocal", abs(det)))
@@ -848,9 +1070,9 @@ def obstruction(audit):
        F(1, 16), ("using the square of the active threshold", F(1, 4)))
     eq("Distance from the central time", tau(t), F(1, 4) - (t - F(1, 2)) ** 2,
        ("an outward quadratic", F(1, 4) + (t - F(1, 2)) ** 2))
-    levels = (F(1, 4), F(33, 128), F(17, 64))
-    windows = (F(1, 12), F(1, 8), F(1, 128))
-    audit.check("time_windows", time_bounds, levels + windows,
+    levels = LEVELS
+    windows = WINDOWS + (F(1, 128 ** 2),)
+    uniform_margin, gap = audit.check("time_windows", time_bounds, levels + windows,
                 ("The three levels are out of order", levels[::-1] + windows),
                 ("The tested squared radii do not form a midpoint triple",
                  (levels[0], F(65, 256), levels[2]) + windows),
@@ -859,8 +1081,6 @@ def obstruction(audit):
                 ("The certified windows leave the open time strip",
                  levels + (windows[0], F(1, 2), windows[2])),
                 ("The transverse comparison needs a positive radius bound", levels + windows[:2] + (0,)),
-                ("The inner time window is not contained in the middle sublevel",
-                 levels + windows[:2] + (F(1, 20),)),
                 ("The upper sublevel can extend past the proposed outer window",
                  levels + (windows[0], F(1, 9), windows[2])),
                 ("The time bounds do not certify a strict midpoint defect",
@@ -877,9 +1097,26 @@ def obstruction(audit):
     require(upper == F(4, 17) and F(1, 4) - upper == F(1, 68) < F(1, 64), "Upper level time support")
     require(64 * windows[0] == F(16, 3) > F(289, 64) == F(2 * windows[1], upper ** 2),
             "Strict midpoint gap")
-    return {"inner_level_margin": str(levels[1] - F(9, 35) - F(12, 5 * 128 ** 2)),
-            "midpoint_gap_per_half_volume_at_least": str(F(16, 3) - F(289, 64)),
-            "rank_overflow_dimensions": [4, 12], "split_dimensions": [3, 11]}
+    dims = sorted(verified)
+    require(dims == list(range(3, 12)) and overflow == list(range(4, 13)),
+            "A required dimension was skipped")
+    counts, radii_sq, margins, gaps = zip(*(verified[d] for d in dims))
+    require(all(n == d + 4 for d, n in zip(dims, counts)) and sum(counts) == 99,
+            "Incomplete simplex vertex enumeration")
+    worst = max(radii_sq)
+    require(worst == F(42293233, 45615773908992) < F(1, 1024 ** 2),
+            "Unexpected maximum squared vertex norm")
+    require(min(margins) == levels[1] - F(9, 35) - F(12, 5) * worst
+            > uniform_margin == F(15, 28672), "Inconsistent witness and uniform margins")
+    require(all(value == gap == F(157, 192) for value in gaps), "Inconsistent midpoint gaps")
+    return {"inner_level_margin": str(uniform_margin),
+            "witness_inner_level_margin": str(min(margins)),
+            "midpoint_gap_per_half_volume_at_least": str(gap),
+            "max_vertex_norm_squared": str(worst),
+            "worst_dimension": dims[radii_sq.index(worst)],
+            "simplex_vertices": sum(counts),
+            "rank_overflow_dimensions": [min(overflow), max(overflow)],
+            "split_dimensions": [min(dims), max(dims)]}
 
 
 def run():
@@ -891,8 +1128,9 @@ def run():
     chord_certificates(audit)
     two_sphere(audit)
     witness_report = obstruction(audit)
-    require(len(audit.controls) == len(set(audit.controls.values())) >= 80,
-            "Insufficient distinct rejected mathematical corruptions")
+    require(len(audit.controls) == 155, "Unexpected number of negative controls")
+    require(len(set(audit.controls.values())) == len(audit.controls),
+            "Duplicated negative control description")
     return {"status": "PASS", "controls": audit.controls,
             "negative_control_count": len(audit.controls),
             "coefficient_or_scalar_equalities": audit.identities,

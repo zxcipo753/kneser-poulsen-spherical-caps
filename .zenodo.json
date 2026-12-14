@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-14",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "license": "cc-by-4.0",
   "creators": [
     {
@@ -23,10 +23,10 @@
     "Gram pencil",
     "convexity"
   ],
-  "description": "For every dimension d >= 1 and every pairwise expansion of N labeled centers on the unit d-sphere S^d with either N <= d+5 or rank(A+B) <= d+4 (where A and B are the initial and final Gram matrices), the surface measure of the closed intersection of spherical caps weakly decreases and the surface measure of the closed union weakly increases for arbitrary individually fixed nonnegative radii, and more generally for arbitrary real inner-product cut thresholds on both sides of a hemisphere, including all coincident, antipodal, singular, and non-strict degeneracies without perturbation. In particular, both inequalities hold for all finite families on S^1 and S^2, and the N <= d+5 spherical theorem recovers the Euclidean d+5 Kneser-Poulsen inequalities in the flat limit. The proof combines a fixed-rank simultaneous reduction of the linear Gram pencil on im(A+B) with a shell variation in d+5 dimensions, a generalized multi-denominator moving-endpoint square-root convexity lemma closing arbitrary finite cardinality up to rank d+4, and a planar fourth-root convexity argument with monotone-convergence slice treatment closing full rank r = N = d+5 for d >= 3. An independent polynomial divided-difference proof is also given on S^2. Finally, for every d >= 3 and N >= d+6, an explicit rational expansion of rank d+5 (and of rank d+6 for d >= 4) exhibits a strictly nonconvex individual pair integral, showing that the bounds N <= d+5 and rank(A+B) <= d+4 are sharp for the individual-pair convexity mechanism.",
+  "description": "For every dimension d >= 1 and every pairwise expansion of N labeled centers on the unit d-sphere S^d with either N <= d+5 or rank(A+B) <= d+4 (where A and B are the initial and final Gram matrices), the surface measure of the closed intersection of spherical caps weakly decreases and the surface measure of the closed union weakly increases for arbitrary individually fixed nonnegative radii, and more generally for arbitrary real inner-product cut thresholds on both sides of a hemisphere, including all coincident, antipodal, singular, and non-strict degeneracies without perturbation. In particular, both inequalities hold for all finite families on S^1 and S^2, and the N <= d+5 spherical theorem recovers the Euclidean d+5 Kneser-Poulsen inequalities in the flat limit. The exposition also details the generator-admissibility obstruction showing why the spherical characteristic generator on S^d is not admissible in ambient dimension N > d+1, separating the singular spherical problem from full-dimensional elliptical orthant-ordering theorems. The proof combines a fixed-rank simultaneous reduction of the linear Gram pencil on im(A+B) with a shell variation in d+5 dimensions, a generalized multi-denominator moving-endpoint square-root convexity lemma closing arbitrary finite cardinality up to rank d+4 (together with its direct translated-weight deduction from the planar lemma), and a planar fourth-root convexity argument with monotone-convergence slice treatment closing full rank r = N = d+5 for d >= 3. An independent polynomial divided-difference proof is also given on S^2. Finally, for every d >= 3 and N >= d+6, an explicit rational expansion of rank d+5 (and of rank d+6 for d >= 4) exhibits a strictly nonconvex individual pair integral, with exact rational simplex-vertex enclosures established across dimensions 3 <= d <= 11, showing that the bounds N <= d+5 and rank(A+B) <= d+4 are sharp for the individual-pair convexity mechanism.",
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/kneser-poulsen-spherical-caps/releases/tag/v3.0.0",
+      "identifier": "https://github.com/zxcipo753/kneser-poulsen-spherical-caps/releases/tag/v3.1.0",
       "relation": "isSupplementedBy",
       "scheme": "url"
     }
