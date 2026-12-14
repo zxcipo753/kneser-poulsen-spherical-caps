@@ -1,0 +1,12 @@
+*.log
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.tar.gz
+SHA256SUMS.txt
+__pycache__/
+*.pyc
+.DS_Store

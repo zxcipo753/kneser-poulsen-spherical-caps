@@ -1,29 +1,42 @@
 cff-version: 1.2.0
-message: Please cite the archived preprint when using these results.
-type: software
-title: The Kneser–Poulsen inequalities for d+4 spherical caps
+message: "If you cite this preprint or its accompanying verification script, please use the metadata below."
+title: "The Kneser–Poulsen inequalities for d+5 spherical caps"
+type: article
+version: "3.0.0"
+date-released: "2026-12-14"
+license: CC-BY-4.0
+doi: "10.5281/zenodo.25174444"
+url: "https://doi.org/10.5281/zenodo.25174444"
+repository-code: "https://github.com/zxcipo753/kneser-poulsen-spherical-caps"
 authors:
-- family-names: Wu
-  given-names: Peiwei
-  orcid: https://orcid.org/0009-0008-3096-1669
-- family-names: Peng
-  given-names: Qian
-  orcid: https://orcid.org/0009-0009-2486-2485
-repository-code: https://github.com/zxcipo753/kneser-poulsen-spherical-caps
+  - family-names: "Wu"
+    given-names: "Peiwei"
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: "Peng"
+    given-names: "Qian"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+keywords:
+  - "Kneser-Poulsen conjecture"
+  - "spherical caps"
+  - "geodesic balls"
+  - "discrete geometry"
+  - "Gram pencil"
+  - "convexity"
 preferred-citation:
   type: article
-  title: The Kneser–Poulsen inequalities for d+4 spherical caps
+  title: "The Kneser–Poulsen inequalities for d+5 spherical caps"
   authors:
-  - family-names: Wu
-    given-names: Peiwei
-    orcid: https://orcid.org/0009-0008-3096-1669
-  - family-names: Peng
-    given-names: Qian
-    orcid: https://orcid.org/0009-0009-2486-2485
+    - family-names: "Wu"
+      given-names: "Peiwei"
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: "Peng"
+      given-names: "Qian"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+      email: "qianpeng@student.unimelb.edu.au"
   year: 2026
-  version: 2.0.0
-  medium: Preprint
+  version: "3.0.0"
+  doi: "10.5281/zenodo.25174444"
+  url: "https://doi.org/10.5281/zenodo.25174444"
   publisher:
-    name: Zenodo
-  doi: 10.5281/zenodo.24789091
-  url: https://doi.org/10.5281/zenodo.24789091
+    name: "Zenodo"

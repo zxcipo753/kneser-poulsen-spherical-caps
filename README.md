@@ -1,23 +1,44 @@
-# The Kneser–Poulsen inequalities for d+4 spherical caps
+# The Kneser–Poulsen inequalities for $d+5$ spherical caps
 
-Peiwei Wu and Qian Peng.
+**Authors:** Peiwei Wu and Qian Peng (`qianpeng@student.unimelb.edu.au`)
 
-**Cite this paper**
+**Cite this preprint:**
+Wu, P., & Peng, Q. (2026). *The Kneser–Poulsen inequalities for d+5 spherical caps* (Version 3.0.0) [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.25174444](https://doi.org/10.5281/zenodo.25174444) (Concept DOI: [https://doi.org/10.5281/zenodo.24765496](https://doi.org/10.5281/zenodo.24765496)).
 
-Wu, P., & Peng, Q. (2026). *The Kneser–Poulsen inequalities for d+4 spherical caps* (Version 2.0.0) [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24789091](https://doi.org/10.5281/zenodo.24789091)
+[Manuscript (`main.pdf`)](main.pdf) · [TeX source (`main.tex`)](main.tex) · [Exact rational verification script (`verify.py`)](verify.py)
 
-[First archived version](https://doi.org/10.5281/zenodo.24765497)
+## Summary
 
-[Manuscript](paper.pdf) · [TeX source](paper.tex) · [Lean endpoint theorem](formal/SphericalKP.lean)
+For every dimension $d \ge 1$ and every finite pairwise expansion $p_i, q_i \in \mathbb{S}^d$ ($1 \le i \le N$, Gram matrices $A_{ij} \ge B_{ij}$ for all $i, j$) satisfying **either** $N \le d + 5$ **or** $\operatorname{rank}(A + B) \le d + 4$, the surface measure of the closed intersection of spherical caps weakly decreases and the surface measure of the closed union weakly increases for arbitrary individually fixed nonnegative radii $r_i \ge 0$, and more generally for arbitrary real inner-product cut thresholds $c_i \in \mathbb{R}$ on both sides of a hemisphere, including all coincident, antipodal, singular, and non-strict degeneracies without perturbation.
 
-**Claim.** Every pairwise expansion of 1≤N≤d+4 labeled centers on the unit d-sphere, d≥1, weakly increases the surface measure of the closed union and weakly decreases the surface measure of the closed common intersection. The individually fixed nonnegative radii may differ.
+### Principal Results
 
-The archive includes the English manuscript and TeX source, the complete local Lean source, the necessary sources from the authors' Euclidean proof, their license, the replay script and the checked transcript. The proof entry point is `formal/SphericalKP.lean`, theorem `CurvedKP.Endpoint.spherical_kneser_poulsen`. The two conclusions refer to the canonical surface measure in the original dimension.
+1. **Spherical cap comparison (Theorem 1.1):** Both Kneser–Poulsen inequalities hold on $\mathbb{S}^d$ ($d \ge 1$) for arbitrary real cut thresholds whenever $N \le d + 5$ or $\operatorname{rank}(A + B) \le d + 4$. In particular, there is no cardinality restriction on $\mathbb{S}^1$ or $\mathbb{S}^2$.
+2. **Flat-limit recovery of Euclidean $d+5$ (Corollary 1.2):** Shrinking configurations into a neighborhood of a pole recovers the Euclidean Kneser–Poulsen inequalities for $N \le d + 5$ balls in $\mathbb{R}^d$ with arbitrary radii.
+3. **Rank-split proof architecture (Sections 2–5):**
+   - Simultaneous reduction of the linear Gram pencil $G(t) = (1-t)A + tB$ on $\operatorname{im}(A+B) \cong \mathbb{R}^r$ and shell variation in $d + 5$ dimensions (Lemmas 2.1–2.2).
+   - Generalized multi-denominator moving-endpoint square-root convexity closing arbitrary finite $N$ with $\operatorname{rank}(A+B) \le d + 4$ (Lemma 3.1, Proposition 3.2).
+   - Planar fourth-root convexity with monotone-convergence slice treatment closing full rank $r = N = d + 5$ for $d \ge 3$ (Lemma 4.1, Proposition 5.1).
+4. **Independent $\mathbb{S}^2$ divided-difference proof (Section 6, Proposition 6.1):** Polynomial divided-difference identity for independent uniform points on $\mathbb{S}^2$, giving an independent proof of both inequalities for all finite families on $\mathbb{S}^2$.
+5. **Exact sharpness at $N = d + 6$ (Section 7, Proposition 7.1):** For every $d \ge 3$ and $N \ge d + 6$, an explicit rational expansion of rank $d + 5$ exhibits a strictly nonconvex individual pair integral (and for $d \ge 4$, expansions attain rank $N = d + 6$), showing that the guarantees $N \le d + 5$ and $\operatorname{rank}(A+B) \le d + 4$ are sharp for individual-pair convexity.
 
-**Replay.** Install Lean 4.19.0. Use a mathlib checkout at commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`, with its dependencies and compiled cache available. From the extracted `formal` directory run:
+Earlier archived editions covering the $d + 4$ spherical cap theorem (with its separate Lean 4 formalization) remain accessible at Zenodo ([v2.0.0](https://doi.org/10.5281/zenodo.24789091), [v1.0.0](https://doi.org/10.5281/zenodo.24765497)) and in the repository history.
+
+## Reproduction
+
+Compile the manuscript with Tectonic:
 
 ```sh
-MATHLIB_DIR=/absolute/path/to/mathlib4 LAKE_BIN=/absolute/path/to/lake python3 -B replay.py --fresh
+tectonic main.tex
 ```
 
-The last line reports 47 public local theorems and 48 local and sourced dependency modules. Each public local theorem is checked against the allowed transitive axioms propext, Classical.choice and Quot.sound. The Euclidean dependency files come from revision `da74e60431bcda8bcd0c65020b6df4cb909fd25f` of the authors' [publication repository](https://github.com/PEIWEIWU-AYS/kneser-poulsen-d-plus-four-balls). Mathlib and Lean retain their own licenses. The numerical tests were not used as proof steps.
+Run the standalone exact rational verification script (Python 3 standard library only, exact integer and `Fraction` arithmetic, `193` identities and `142` semantic negative controls, active under `-O`):
+
+```sh
+python3 -W error -I -B verify.py
+python3 -O -W error -I -B verify.py
+```
+
+## License
+
+The manuscript (`main.tex`, `main.pdf`) is licensed under CC BY 4.0 and `verify.py` is licensed under the MIT License. See `LICENSE`.
